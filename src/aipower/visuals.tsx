@@ -1,0 +1,512 @@
+import React from 'react';
+import {AC, AF, AFPS, band, easeIn, easeOut, lerp, prog, rand, sp} from './alib';
+
+/** Right-hand visual area shared by the four pillar scenes. */
+const AREA = {left: 1070, top: 210, w: 730, h: 600};
+
+const Frame: React.FC<{t: number; t0: number; tOut: number; children: React.ReactNode}> = ({
+  t,
+  t0,
+  tOut,
+  children,
+}) => {
+  const frame = t * AFPS;
+  const k = sp(frame, t0, {damping: 16, stiffness: 120, mass: 0.9});
+  const out = prog(t, tOut, tOut + 0.42, easeIn);
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        ...{left: AREA.left, top: AREA.top, width: AREA.w, height: AREA.h},
+        opacity: k * (1 - out),
+        transform: `translateY(${(1 - k) * 60 + out * -30}px) scale(${lerp(0.94, 1, k)})`,
+      }}
+    >
+      {children}
+    </div>
+  );
+};
+
+const glass = (extra: React.CSSProperties = {}): React.CSSProperties => ({
+  background: `linear-gradient(150deg, rgba(26,58,110,0.55), rgba(8,20,46,0.75))`,
+  border: `1px solid ${AC.panelLine}`,
+  borderRadius: 16,
+  boxShadow: '0 30px 70px rgba(1,6,18,0.6), inset 0 1px 0 rgba(160,210,255,0.18)',
+  ...extra,
+});
+
+/* ---------- 1 · CREATIVE STUDIO: one card fans into five ---------- */
+export const CardsFan: React.FC<{t: number; t0: number; tOut: number}> = ({t, t0, tOut}) => {
+  const frame = t * AFPS;
+  const cards = [-2, -1, 0, 1, 2];
+  return (
+    <Frame t={t} t0={t0} tOut={tOut}>
+      <div style={{position: 'absolute', inset: 0}}>
+        {cards.map((c, i) => {
+          const order = Math.abs(c);
+          const k = sp(frame, t0 + 0.18 + order * 0.14, {damping: 13, stiffness: 150});
+          const hero = c === 0;
+          const hues = [
+            `linear-gradient(160deg, ${AC.deep}, #123060)`,
+            `linear-gradient(160deg, #0E3D74, #0A1E42)`,
+            `linear-gradient(160deg, #0B4A6E, #072A4E)`,
+            `linear-gradient(160deg, #0D5560, #06263E)`,
+            `linear-gradient(160deg, #0A3C8C, #071B38)`,
+          ];
+          return (
+            <div
+              key={c}
+              style={glass({
+                position: 'absolute',
+                left: AREA.w / 2 - 105 + c * 150 * k,
+                top: 150 + Math.abs(c) * 26 * k,
+                width: 210,
+                height: 300,
+                background: hues[i],
+                transform: `rotate(${c * 9 * k}deg)`,
+                transformOrigin: '50% 120%',
+                zIndex: hero ? 5 : 4 - order,
+                border: hero ? `1.5px solid ${AC.tealDim}` : `1px solid ${AC.panelLine}`,
+                boxShadow: hero
+                  ? `0 0 60px rgba(47,224,194,${0.25 * k}), 0 30px 70px rgba(1,6,18,0.6)`
+                  : '0 30px 70px rgba(1,6,18,0.55)',
+                opacity: hero ? 1 : 0.4 + 0.6 * k,
+              })}
+            >
+              {/* abstract artwork */}
+              <div
+                style={{
+                  position: 'absolute',
+                  inset: 14,
+                  borderRadius: 10,
+                  overflow: 'hidden',
+                  background: `radial-gradient(circle at ${30 + i * 15}% ${35 + (i % 2) * 30}%, rgba(56,200,242,0.28), rgba(10,30,66,0) 52%), radial-gradient(circle at ${75 - i * 10}% 75%, rgba(47,224,194,0.18), rgba(10,30,66,0) 48%)`,
+                }}
+              />
+              <div
+                style={{
+                  position: 'absolute',
+                  left: 16,
+                  bottom: 16,
+                  right: 16,
+                  height: 7,
+                  borderRadius: 4,
+                  background: hero ? AC.teal : 'rgba(160,200,255,0.25)',
+                  width: hero ? 110 : 60 + i * 14,
+                }}
+              />
+            </div>
+          );
+        })}
+        {/* idea spark above the hero card */}
+        <div
+          style={{
+            position: 'absolute',
+            left: AREA.w / 2 - 7,
+            top: 108 - 18 * sp(frame, t0 + 0.1, {damping: 10, stiffness: 200}),
+            width: 14,
+            height: 14,
+            borderRadius: 8,
+            background: AC.teal,
+            boxShadow: `0 0 ${26 + 10 * Math.sin(t * 5)}px ${AC.teal}`,
+            opacity: sp(frame, t0 + 0.08, {damping: 11, stiffness: 210}),
+          }}
+        />
+      </div>
+    </Frame>
+  );
+};
+
+/* ---------- 2 · CONTENT HUB: one hub feeds every channel ---------- */
+export const ChannelsArc: React.FC<{t: number; t0: number; tOut: number}> = ({t, t0, tOut}) => {
+  const frame = t * AFPS;
+  const cx = AREA.w / 2;
+  const cy = 300;
+  const chips = [
+    {a: -90, r: 235},
+    {a: -30, r: 235},
+    {a: 30, r: 235},
+    {a: 90, r: 235},
+    {a: 150, r: 235},
+    {a: 210, r: 235},
+  ];
+  const glyphs: React.ReactNode[] = [
+    <polygon key="g0" points="-6,-8 8,0 -6,8" fill={AC.white} />,
+    <g key="g1">
+      <rect x={-9} y={-7} width={18} height={11} rx={3} fill="none" stroke={AC.white} strokeWidth={2.4} />
+      <polygon points="-3,4 3,4 0,9" fill={AC.white} />
+    </g>,
+    <g key="g2">
+      <circle r={8} fill="none" stroke={AC.white} strokeWidth={2.4} />
+      <circle r={2.6} fill={AC.white} />
+    </g>,
+    <g key="g3">
+      <rect x={-8} y={-1} width={4.5} height={9} fill={AC.white} />
+      <rect x={-2} y={-5} width={4.5} height={13} fill={AC.white} />
+      <rect x={4} y={-9} width={4.5} height={17} fill={AC.white} />
+    </g>,
+    <g key="g4">
+      <rect x={-8} y={-6} width={16} height={12} rx={2.5} fill="none" stroke={AC.white} strokeWidth={2.4} />
+      <polyline points="-8,-5 0,2 8,-5" fill="none" stroke={AC.white} strokeWidth={2.4} />
+    </g>,
+    <g key="g5">
+      <path d="M 0 7 C -8 1, -9 -7, -4 -8 C -1 -8.6, 0 -6, 0 -5 C 0 -6, 1 -8.6, 4 -8 C 9 -7, 8 1, 0 7 Z" fill={AC.white} />
+    </g>,
+  ];
+  return (
+    <Frame t={t} t0={t0} tOut={tOut}>
+      <svg width={AREA.w} height={AREA.h} style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
+        {chips.map((ch, i) => {
+          const rad = (ch.a * Math.PI) / 180;
+          const x = cx + Math.cos(rad) * ch.r;
+          const y = cy + Math.sin(rad) * ch.r;
+          const draw = prog(t, t0 + 0.3 + i * 0.09, t0 + 0.85 + i * 0.09, easeOut);
+          const sx = cx + Math.cos(rad) * 64;
+          const sy = cy + Math.sin(rad) * 64;
+          const ex = x - Math.cos(rad) * 52;
+          const ey = y - Math.sin(rad) * 52;
+          const bow = (i % 2 === 0 ? 1 : -1) * 20;
+          const mx = (sx + ex) / 2 - Math.sin(rad) * bow;
+          const my = (sy + ey) / 2 + Math.cos(rad) * bow;
+          const path = `M ${sx} ${sy} Q ${mx} ${my} ${ex} ${ey}`;
+          const pk = (t * 0.55 + i * 0.37) % 1;
+          const qx = (u: number) =>
+            (1 - u) * (1 - u) * sx + 2 * (1 - u) * u * mx + u * u * ex;
+          const qy = (u: number) =>
+            (1 - u) * (1 - u) * sy + 2 * (1 - u) * u * my + u * u * ey;
+          return (
+            <g key={i}>
+              <path
+                d={path}
+                fill="none"
+                stroke="rgba(56,200,242,0.4)"
+                strokeWidth={2}
+                strokeDasharray="500"
+                strokeDashoffset={500 * (1 - draw)}
+              />
+              {draw > 0.98 ? (
+                <circle cx={qx(pk)} cy={qy(pk)} r={4} fill={AC.teal} opacity={0.9} />
+              ) : null}
+            </g>
+          );
+        })}
+      </svg>
+      {/* hub */}
+      <div
+        style={glass({
+          position: 'absolute',
+          left: cx - 56,
+          top: cy - 56,
+          width: 112,
+          height: 112,
+          borderRadius: 26,
+          border: `1.5px solid ${AC.tealDim}`,
+          transform: `scale(${sp(frame, t0 + 0.1, {damping: 12, stiffness: 170})})`,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          boxShadow: `0 0 ${40 + 14 * Math.sin(t * 4)}px rgba(47,224,194,0.3)`,
+        })}
+      >
+        <div
+          style={{
+            width: 34,
+            height: 34,
+            borderRadius: 18,
+            background: `radial-gradient(circle at 35% 35%, ${AC.teal}, ${AC.blue})`,
+          }}
+        />
+      </div>
+      {chips.map((ch, i) => {
+        const rad = (ch.a * Math.PI) / 180;
+        const x = cx + Math.cos(rad) * ch.r;
+        const y = cy + Math.sin(rad) * ch.r;
+        const k = sp(frame, t0 + 0.42 + i * 0.09, {damping: 11, stiffness: 190});
+        return (
+          <div
+            key={i}
+            style={glass({
+              position: 'absolute',
+              left: x - 37,
+              top: y - 37,
+              width: 74,
+              height: 74,
+              borderRadius: 18,
+              transform: `scale(${k})`,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            })}
+          >
+            <svg width={30} height={30} viewBox="-15 -15 30 30">
+              {glyphs[i]}
+            </svg>
+          </div>
+        );
+      })}
+    </Frame>
+  );
+};
+
+/* ---------- 3 · MARKETING INTELLIGENCE: chart that decides ---------- */
+export const DataChart: React.FC<{t: number; t0: number; tOut: number}> = ({t, t0, tOut}) => {
+  const frame = t * AFPS;
+  const w = 660;
+  const h = 420;
+  const bars = [0.3, 0.42, 0.36, 0.55, 0.62, 0.78, 0.95];
+  const lineY = (i: number) => h - 60 - bars[i] * (h - 150) - 36;
+  const pts = bars.map((_, i) => [60 + (i * (w - 120)) / 6, lineY(i)]);
+  const path = pts
+    .map((p, i) =>
+      i === 0
+        ? `M ${p[0]} ${p[1]}`
+        : `C ${pts[i - 1][0] + 45} ${pts[i - 1][1]}, ${p[0] - 45} ${p[1]}, ${p[0]} ${p[1]}`,
+    )
+    .join(' ');
+  const draw = prog(t, t0 + 0.35, t0 + 1.35, easeOut);
+  const endK = sp(frame, t0 + 1.4, {damping: 10, stiffness: 200});
+  const pulse = (t * 1.2) % 1;
+  return (
+    <Frame t={t} t0={t0} tOut={tOut}>
+      <div style={glass({position: 'absolute', left: 20, top: 70, width: w, height: h, borderRadius: 22})}>
+        <svg width={w} height={h} style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
+          <defs>
+            <linearGradient id="chartLine" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor={AC.blue} />
+              <stop offset="100%" stopColor={AC.teal} />
+            </linearGradient>
+            <linearGradient id="chartFill" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="rgba(47,224,194,0.28)" />
+              <stop offset="100%" stopColor="rgba(47,224,194,0)" />
+            </linearGradient>
+          </defs>
+          {[0, 1, 2, 3].map((i) => (
+            <line
+              key={i}
+              x1={40}
+              x2={w - 40}
+              y1={80 + i * 90}
+              y2={80 + i * 90}
+              stroke="rgba(120,170,255,0.12)"
+              strokeWidth={1}
+            />
+          ))}
+          {bars.map((b, i) => {
+            const bk = sp(frame, t0 + 0.3 + i * 0.09, {damping: 13, stiffness: 150});
+            const bh = b * (h - 150) * bk;
+            return (
+              <rect
+                key={i}
+                x={60 + (i * (w - 120)) / 6 - 17}
+                y={h - 60 - bh}
+                width={34}
+                height={bh}
+                rx={6}
+                fill={i === bars.length - 1 ? 'rgba(47,224,194,0.5)' : 'rgba(56,140,242,0.34)'}
+              />
+            );
+          })}
+          <path d={`${path} L ${pts[6][0]} ${h - 60} L ${pts[0][0]} ${h - 60} Z`} fill="url(#chartFill)" opacity={draw} />
+          <path
+            d={path}
+            fill="none"
+            stroke="url(#chartLine)"
+            strokeWidth={5}
+            strokeLinecap="round"
+            strokeDasharray={900}
+            strokeDashoffset={900 * (1 - draw)}
+          />
+          {pts.map((p, i) => (
+            <circle
+              key={i}
+              cx={p[0]}
+              cy={p[1]}
+              r={6}
+              fill={AC.bg1}
+              stroke={AC.cyan}
+              strokeWidth={3}
+              opacity={band(draw, i / 7, (i + 0.6) / 7)}
+            />
+          ))}
+          {/* the decision point */}
+          <circle cx={pts[6][0]} cy={pts[6][1]} r={10 * endK} fill={AC.teal} />
+          <circle
+            cx={pts[6][0]}
+            cy={pts[6][1]}
+            r={10 + pulse * 34}
+            fill="none"
+            stroke={AC.teal}
+            strokeWidth={2.4}
+            opacity={endK * (1 - pulse) * 0.85}
+          />
+        </svg>
+      </div>
+    </Frame>
+  );
+};
+
+/* ---------- 4 · LOYALTY: attention becomes a relationship ---------- */
+export const LoyaltyCard: React.FC<{t: number; t0: number; tOut: number}> = ({t, t0, tOut}) => {
+  const frame = t * AFPS;
+  const k = sp(frame, t0 + 0.12, {damping: 15, stiffness: 130, mass: 0.9});
+  const chipK = sp(frame, t0 + 1.15, {damping: 10, stiffness: 210});
+  const shine = prog(t, t0 + 0.7, t0 + 1.7, easeOut);
+  const cx = AREA.w / 2;
+  const cy = 300;
+  return (
+    <Frame t={t} t0={t0} tOut={tOut}>
+      {/* attention pulses */}
+      {[0, 1].map((i) => {
+        const p = (t * 0.6 + i * 0.5) % 1;
+        return (
+          <div
+            key={i}
+            style={{
+              position: 'absolute',
+              left: cx - 260 - p * 120,
+              top: cy - 160 - p * 80,
+              width: 520 + p * 240,
+              height: 320 + p * 160,
+              borderRadius: 36,
+              border: `1.5px solid rgba(56,200,242,${0.35 * (1 - p) * k})`,
+            }}
+          />
+        );
+      })}
+      <div
+        style={glass({
+          position: 'absolute',
+          left: cx - 230,
+          top: cy - 140,
+          width: 460,
+          height: 280,
+          borderRadius: 26,
+          background: `linear-gradient(135deg, #0A3C8C 0%, #0B5A74 55%, #0E6E62 100%)`,
+          border: `1.5px solid rgba(120,200,240,0.35)`,
+          transform: `scale(${lerp(0.9, 1, k)}) rotate(${(1 - k) * -4}deg)`,
+          overflow: 'hidden',
+          opacity: k,
+        })}
+      >
+        {/* wave texture */}
+        <svg width={460} height={280} style={{position: 'absolute', inset: 0}}>
+          {[0, 1, 2].map((i) => (
+            <path
+              key={i}
+              d={`M -20 ${200 - i * 36} C 120 ${160 - i * 36}, 220 ${236 - i * 30}, 480 ${170 - i * 40}`}
+              fill="none"
+              stroke={`rgba(47,224,194,${0.2 - i * 0.05})`}
+              strokeWidth={2}
+            />
+          ))}
+        </svg>
+        {/* shine sweep */}
+        <div
+          style={{
+            position: 'absolute',
+            top: -60,
+            bottom: -60,
+            left: -140 + shine * 700,
+            width: 120,
+            transform: 'rotate(14deg)',
+            background:
+              'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(220,245,255,0.16) 50%, rgba(255,255,255,0) 100%)',
+          }}
+        />
+        {/* diamond */}
+        <div
+          style={{
+            position: 'absolute',
+            right: 34,
+            top: 30,
+            width: 40,
+            height: 40,
+            transform: `rotate(45deg) scale(${sp(frame, t0 + 0.5, {damping: 9, stiffness: 220})})`,
+            background: `linear-gradient(135deg, ${AC.cyan}, ${AC.teal})`,
+            borderRadius: 8,
+            boxShadow: `0 0 34px rgba(56,200,242,0.6)`,
+          }}
+        />
+        <div
+          style={{
+            position: 'absolute',
+            left: 34,
+            top: 36,
+            fontFamily: AF.mono,
+            fontSize: 19,
+            letterSpacing: '0.26em',
+            color: 'rgba(225,245,255,0.8)',
+          }}
+        >
+          REWARDS
+        </div>
+        <div
+          style={{
+            position: 'absolute',
+            left: 34,
+            bottom: 34,
+            right: 34,
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'flex-end',
+          }}
+        >
+          <div style={{fontFamily: AF.sans, fontWeight: 760, fontSize: 30, color: AC.white}}>
+            AIPOWER CLUB
+          </div>
+          <div style={{display: 'flex', gap: 7}}>
+            {[0, 1, 2, 3].map((i) => (
+              <div
+                key={i}
+                style={{
+                  width: 11,
+                  height: 11,
+                  borderRadius: 6,
+                  background:
+                    sp(frame, t0 + 0.7 + i * 0.16, {damping: 10, stiffness: 220}) > 0.5
+                      ? AC.teal
+                      : 'rgba(200,230,255,0.25)',
+                }}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+      {/* relationship chip */}
+      <div
+        style={glass({
+          position: 'absolute',
+          left: cx + 110,
+          top: cy + 104,
+          padding: '16px 24px',
+          borderRadius: 999,
+          border: `1.5px solid ${AC.tealDim}`,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 12,
+          transform: `scale(${chipK})`,
+          transformOrigin: '20% 50%',
+          boxShadow: `0 0 44px rgba(47,224,194,${0.3 * chipK})`,
+        })}
+      >
+        <svg width={22} height={22} viewBox="-11 -11 22 22">
+          <path
+            d="M 0 6.5 C -8 0.5, -8.6 -6.4, -3.8 -7.4 C -1 -8, 0 -5.6, 0 -4.6 C 0 -5.6, 1 -8, 3.8 -7.4 C 8.6 -6.4, 8 0.5, 0 6.5 Z"
+            fill={AC.teal}
+          />
+        </svg>
+        <span
+          style={{
+            fontFamily: AF.mono,
+            fontWeight: 600,
+            fontSize: 20,
+            letterSpacing: '0.14em',
+            color: AC.white,
+          }}
+        >
+          CUSTOMER FOR LIFE
+        </span>
+      </div>
+    </Frame>
+  );
+};
