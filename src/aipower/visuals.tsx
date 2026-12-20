@@ -1,5 +1,5 @@
 import React from 'react';
-import {AC, AF, AFPS, band, easeIn, easeOut, lerp, prog, rand, sp} from './alib';
+import {AC, AF, AFPS, band, easeIn, easeOut, lerp, prog, sp} from './alib';
 
 /** Right-hand visual area shared by the four pillar scenes. */
 const AREA = {left: 1070, top: 210, w: 730, h: 600};
@@ -27,11 +27,11 @@ const Frame: React.FC<{t: number; t0: number; tOut: number; children: React.Reac
   );
 };
 
-const glass = (extra: React.CSSProperties = {}): React.CSSProperties => ({
-  background: `linear-gradient(150deg, rgba(26,58,110,0.55), rgba(8,20,46,0.75))`,
+const card = (extra: React.CSSProperties = {}): React.CSSProperties => ({
+  background: AC.cardWhite,
   border: `1px solid ${AC.panelLine}`,
   borderRadius: 16,
-  boxShadow: '0 30px 70px rgba(1,6,18,0.6), inset 0 1px 0 rgba(160,210,255,0.18)',
+  boxShadow: `0 24px 60px ${AC.shadow}`,
   ...extra,
 });
 
@@ -46,31 +46,30 @@ export const CardsFan: React.FC<{t: number; t0: number; tOut: number}> = ({t, t0
           const order = Math.abs(c);
           const k = sp(frame, t0 + 0.18 + order * 0.14, {damping: 13, stiffness: 150});
           const hero = c === 0;
-          const hues = [
-            `linear-gradient(160deg, ${AC.deep}, #123060)`,
-            `linear-gradient(160deg, #0E3D74, #0A1E42)`,
-            `linear-gradient(160deg, #0B4A6E, #072A4E)`,
-            `linear-gradient(160deg, #0D5560, #06263E)`,
-            `linear-gradient(160deg, #0A3C8C, #071B38)`,
+          const art = [
+            'radial-gradient(circle at 30% 35%, rgba(59,159,224,0.35), rgba(255,255,255,0) 55%), radial-gradient(circle at 75% 75%, rgba(61,181,74,0.22), rgba(255,255,255,0) 50%)',
+            'radial-gradient(circle at 60% 30%, rgba(61,181,74,0.3), rgba(255,255,255,0) 52%), radial-gradient(circle at 25% 80%, rgba(59,159,224,0.24), rgba(255,255,255,0) 50%)',
+            'radial-gradient(circle at 45% 40%, rgba(36,135,211,0.34), rgba(255,255,255,0) 55%), radial-gradient(circle at 70% 78%, rgba(61,181,74,0.26), rgba(255,255,255,0) 48%)',
+            'radial-gradient(circle at 70% 35%, rgba(59,159,224,0.3), rgba(255,255,255,0) 52%), radial-gradient(circle at 30% 72%, rgba(61,181,74,0.2), rgba(255,255,255,0) 50%)',
+            'radial-gradient(circle at 35% 30%, rgba(61,181,74,0.26), rgba(255,255,255,0) 50%), radial-gradient(circle at 72% 70%, rgba(36,135,211,0.28), rgba(255,255,255,0) 52%)',
           ];
           return (
             <div
               key={c}
-              style={glass({
+              style={card({
                 position: 'absolute',
                 left: AREA.w / 2 - 105 + c * 150 * k,
                 top: 150 + Math.abs(c) * 26 * k,
                 width: 210,
                 height: 300,
-                background: hues[i],
                 transform: `rotate(${c * 9 * k}deg)`,
                 transformOrigin: '50% 120%',
                 zIndex: hero ? 5 : 4 - order,
-                border: hero ? `1.5px solid ${AC.tealDim}` : `1px solid ${AC.panelLine}`,
+                border: hero ? `1.5px solid ${AC.greenDim}` : `1px solid ${AC.panelLine}`,
                 boxShadow: hero
-                  ? `0 0 60px rgba(47,224,194,${0.25 * k}), 0 30px 70px rgba(1,6,18,0.6)`
-                  : '0 30px 70px rgba(1,6,18,0.55)',
-                opacity: hero ? 1 : 0.4 + 0.6 * k,
+                  ? `0 0 50px rgba(61,181,74,${0.3 * k}), 0 24px 60px ${AC.shadow}`
+                  : `0 24px 60px ${AC.shadow}`,
+                opacity: hero ? 1 : 0.5 + 0.5 * k,
               })}
             >
               {/* abstract artwork */}
@@ -80,7 +79,7 @@ export const CardsFan: React.FC<{t: number; t0: number; tOut: number}> = ({t, t0
                   inset: 14,
                   borderRadius: 10,
                   overflow: 'hidden',
-                  background: `radial-gradient(circle at ${30 + i * 15}% ${35 + (i % 2) * 30}%, rgba(56,200,242,0.28), rgba(10,30,66,0) 52%), radial-gradient(circle at ${75 - i * 10}% 75%, rgba(47,224,194,0.18), rgba(10,30,66,0) 48%)`,
+                  background: `${art[i]}, linear-gradient(160deg, #F4FAFF, #EAF4FD)`,
                 }}
               />
               <div
@@ -91,7 +90,7 @@ export const CardsFan: React.FC<{t: number; t0: number; tOut: number}> = ({t, t0
                   right: 16,
                   height: 7,
                   borderRadius: 4,
-                  background: hero ? AC.teal : 'rgba(160,200,255,0.25)',
+                  background: hero ? AC.green : 'rgba(36,135,211,0.3)',
                   width: hero ? 110 : 60 + i * 14,
                 }}
               />
@@ -107,8 +106,8 @@ export const CardsFan: React.FC<{t: number; t0: number; tOut: number}> = ({t, t0
             width: 14,
             height: 14,
             borderRadius: 8,
-            background: AC.teal,
-            boxShadow: `0 0 ${26 + 10 * Math.sin(t * 5)}px ${AC.teal}`,
+            background: AC.green,
+            boxShadow: `0 0 ${22 + 8 * Math.sin(t * 5)}px rgba(61,181,74,0.8)`,
             opacity: sp(frame, t0 + 0.08, {damping: 11, stiffness: 210}),
           }}
         />
@@ -131,26 +130,26 @@ export const ChannelsArc: React.FC<{t: number; t0: number; tOut: number}> = ({t,
     {a: 210, r: 235},
   ];
   const glyphs: React.ReactNode[] = [
-    <polygon key="g0" points="-6,-8 8,0 -6,8" fill={AC.white} />,
+    <polygon key="g0" points="-6,-8 8,0 -6,8" fill={AC.ink} />,
     <g key="g1">
-      <rect x={-9} y={-7} width={18} height={11} rx={3} fill="none" stroke={AC.white} strokeWidth={2.4} />
-      <polygon points="-3,4 3,4 0,9" fill={AC.white} />
+      <rect x={-9} y={-7} width={18} height={11} rx={3} fill="none" stroke={AC.ink} strokeWidth={2.4} />
+      <polygon points="-3,4 3,4 0,9" fill={AC.ink} />
     </g>,
     <g key="g2">
-      <circle r={8} fill="none" stroke={AC.white} strokeWidth={2.4} />
-      <circle r={2.6} fill={AC.white} />
+      <circle r={8} fill="none" stroke={AC.ink} strokeWidth={2.4} />
+      <circle r={2.6} fill={AC.ink} />
     </g>,
     <g key="g3">
-      <rect x={-8} y={-1} width={4.5} height={9} fill={AC.white} />
-      <rect x={-2} y={-5} width={4.5} height={13} fill={AC.white} />
-      <rect x={4} y={-9} width={4.5} height={17} fill={AC.white} />
+      <rect x={-8} y={-1} width={4.5} height={9} fill={AC.ink} />
+      <rect x={-2} y={-5} width={4.5} height={13} fill={AC.ink} />
+      <rect x={4} y={-9} width={4.5} height={17} fill={AC.ink} />
     </g>,
     <g key="g4">
-      <rect x={-8} y={-6} width={16} height={12} rx={2.5} fill="none" stroke={AC.white} strokeWidth={2.4} />
-      <polyline points="-8,-5 0,2 8,-5" fill="none" stroke={AC.white} strokeWidth={2.4} />
+      <rect x={-8} y={-6} width={16} height={12} rx={2.5} fill="none" stroke={AC.ink} strokeWidth={2.4} />
+      <polyline points="-8,-5 0,2 8,-5" fill="none" stroke={AC.ink} strokeWidth={2.4} />
     </g>,
     <g key="g5">
-      <path d="M 0 7 C -8 1, -9 -7, -4 -8 C -1 -8.6, 0 -6, 0 -5 C 0 -6, 1 -8.6, 4 -8 C 9 -7, 8 1, 0 7 Z" fill={AC.white} />
+      <path d="M 0 7 C -8 1, -9 -7, -4 -8 C -1 -8.6, 0 -6, 0 -5 C 0 -6, 1 -8.6, 4 -8 C 9 -7, 8 1, 0 7 Z" fill={AC.ink} />
     </g>,
   ];
   return (
@@ -179,13 +178,13 @@ export const ChannelsArc: React.FC<{t: number; t0: number; tOut: number}> = ({t,
               <path
                 d={path}
                 fill="none"
-                stroke="rgba(56,200,242,0.4)"
+                stroke="rgba(36,135,211,0.4)"
                 strokeWidth={2}
                 strokeDasharray="500"
                 strokeDashoffset={500 * (1 - draw)}
               />
               {draw > 0.98 ? (
-                <circle cx={qx(pk)} cy={qy(pk)} r={4} fill={AC.teal} opacity={0.9} />
+                <circle cx={qx(pk)} cy={qy(pk)} r={4} fill={AC.green} opacity={0.9} />
               ) : null}
             </g>
           );
@@ -193,19 +192,19 @@ export const ChannelsArc: React.FC<{t: number; t0: number; tOut: number}> = ({t,
       </svg>
       {/* hub */}
       <div
-        style={glass({
+        style={card({
           position: 'absolute',
           left: cx - 56,
           top: cy - 56,
           width: 112,
           height: 112,
           borderRadius: 26,
-          border: `1.5px solid ${AC.tealDim}`,
+          border: `1.5px solid ${AC.greenDim}`,
           transform: `scale(${sp(frame, t0 + 0.1, {damping: 12, stiffness: 170})})`,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          boxShadow: `0 0 ${40 + 14 * Math.sin(t * 4)}px rgba(47,224,194,0.3)`,
+          boxShadow: `0 0 ${34 + 12 * Math.sin(t * 4)}px rgba(61,181,74,0.35), 0 24px 60px ${AC.shadow}`,
         })}
       >
         <div
@@ -213,7 +212,7 @@ export const ChannelsArc: React.FC<{t: number; t0: number; tOut: number}> = ({t,
             width: 34,
             height: 34,
             borderRadius: 18,
-            background: `radial-gradient(circle at 35% 35%, ${AC.teal}, ${AC.blue})`,
+            background: `radial-gradient(circle at 35% 35%, ${AC.logoBlue}, ${AC.green})`,
           }}
         />
       </div>
@@ -225,7 +224,7 @@ export const ChannelsArc: React.FC<{t: number; t0: number; tOut: number}> = ({t,
         return (
           <div
             key={i}
-            style={glass({
+            style={card({
               position: 'absolute',
               left: x - 37,
               top: y - 37,
@@ -268,16 +267,16 @@ export const DataChart: React.FC<{t: number; t0: number; tOut: number}> = ({t, t
   const pulse = (t * 1.2) % 1;
   return (
     <Frame t={t} t0={t0} tOut={tOut}>
-      <div style={glass({position: 'absolute', left: 20, top: 70, width: w, height: h, borderRadius: 22})}>
+      <div style={card({position: 'absolute', left: 20, top: 70, width: w, height: h, borderRadius: 22})}>
         <svg width={w} height={h} style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
           <defs>
             <linearGradient id="chartLine" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor={AC.blue} />
-              <stop offset="100%" stopColor={AC.teal} />
+              <stop offset="0%" stopColor={AC.logoBlue} />
+              <stop offset="100%" stopColor={AC.green} />
             </linearGradient>
             <linearGradient id="chartFill" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="rgba(47,224,194,0.28)" />
-              <stop offset="100%" stopColor="rgba(47,224,194,0)" />
+              <stop offset="0%" stopColor="rgba(61,181,74,0.2)" />
+              <stop offset="100%" stopColor="rgba(61,181,74,0)" />
             </linearGradient>
           </defs>
           {[0, 1, 2, 3].map((i) => (
@@ -287,7 +286,7 @@ export const DataChart: React.FC<{t: number; t0: number; tOut: number}> = ({t, t
               x2={w - 40}
               y1={80 + i * 90}
               y2={80 + i * 90}
-              stroke="rgba(120,170,255,0.12)"
+              stroke="rgba(30,78,156,0.1)"
               strokeWidth={1}
             />
           ))}
@@ -302,7 +301,7 @@ export const DataChart: React.FC<{t: number; t0: number; tOut: number}> = ({t, t
                 width={34}
                 height={bh}
                 rx={6}
-                fill={i === bars.length - 1 ? 'rgba(47,224,194,0.5)' : 'rgba(56,140,242,0.34)'}
+                fill={i === bars.length - 1 ? 'rgba(61,181,74,0.55)' : 'rgba(59,159,224,0.32)'}
               />
             );
           })}
@@ -322,20 +321,20 @@ export const DataChart: React.FC<{t: number; t0: number; tOut: number}> = ({t, t
               cx={p[0]}
               cy={p[1]}
               r={6}
-              fill={AC.bg1}
-              stroke={AC.cyan}
+              fill="#FFFFFF"
+              stroke={AC.logoBlue}
               strokeWidth={3}
               opacity={band(draw, i / 7, (i + 0.6) / 7)}
             />
           ))}
           {/* the decision point */}
-          <circle cx={pts[6][0]} cy={pts[6][1]} r={10 * endK} fill={AC.teal} />
+          <circle cx={pts[6][0]} cy={pts[6][1]} r={10 * endK} fill={AC.green} />
           <circle
             cx={pts[6][0]}
             cy={pts[6][1]}
             r={10 + pulse * 34}
             fill="none"
-            stroke={AC.teal}
+            stroke={AC.green}
             strokeWidth={2.4}
             opacity={endK * (1 - pulse) * 0.85}
           />
@@ -368,25 +367,26 @@ export const LoyaltyCard: React.FC<{t: number; t0: number; tOut: number}> = ({t,
               width: 520 + p * 240,
               height: 320 + p * 160,
               borderRadius: 36,
-              border: `1.5px solid rgba(56,200,242,${0.35 * (1 - p) * k})`,
+              border: `1.5px solid rgba(36,135,211,${0.3 * (1 - p) * k})`,
             }}
           />
         );
       })}
       <div
-        style={glass({
+        style={{
           position: 'absolute',
           left: cx - 230,
           top: cy - 140,
           width: 460,
           height: 280,
           borderRadius: 26,
-          background: `linear-gradient(135deg, #0A3C8C 0%, #0B5A74 55%, #0E6E62 100%)`,
-          border: `1.5px solid rgba(120,200,240,0.35)`,
+          background: `linear-gradient(135deg, #1E4E9C 0%, #2487D3 55%, #2EA44D 100%)`,
+          border: `1.5px solid rgba(255,255,255,0.4)`,
+          boxShadow: `0 30px 70px rgba(28,80,160,0.3)`,
           transform: `scale(${lerp(0.9, 1, k)}) rotate(${(1 - k) * -4}deg)`,
           overflow: 'hidden',
           opacity: k,
-        })}
+        }}
       >
         {/* wave texture */}
         <svg width={460} height={280} style={{position: 'absolute', inset: 0}}>
@@ -395,7 +395,7 @@ export const LoyaltyCard: React.FC<{t: number; t0: number; tOut: number}> = ({t,
               key={i}
               d={`M -20 ${200 - i * 36} C 120 ${160 - i * 36}, 220 ${236 - i * 30}, 480 ${170 - i * 40}`}
               fill="none"
-              stroke={`rgba(47,224,194,${0.2 - i * 0.05})`}
+              stroke={`rgba(255,255,255,${0.22 - i * 0.06})`}
               strokeWidth={2}
             />
           ))}
@@ -410,7 +410,7 @@ export const LoyaltyCard: React.FC<{t: number; t0: number; tOut: number}> = ({t,
             width: 120,
             transform: 'rotate(14deg)',
             background:
-              'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(220,245,255,0.16) 50%, rgba(255,255,255,0) 100%)',
+              'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.28) 50%, rgba(255,255,255,0) 100%)',
           }}
         />
         {/* diamond */}
@@ -422,9 +422,9 @@ export const LoyaltyCard: React.FC<{t: number; t0: number; tOut: number}> = ({t,
             width: 40,
             height: 40,
             transform: `rotate(45deg) scale(${sp(frame, t0 + 0.5, {damping: 9, stiffness: 220})})`,
-            background: `linear-gradient(135deg, ${AC.cyan}, ${AC.teal})`,
+            background: `linear-gradient(135deg, #FFFFFF, #CDEBD2)`,
             borderRadius: 8,
-            boxShadow: `0 0 34px rgba(56,200,242,0.6)`,
+            boxShadow: `0 0 30px rgba(255,255,255,0.7)`,
           }}
         />
         <div
@@ -435,7 +435,7 @@ export const LoyaltyCard: React.FC<{t: number; t0: number; tOut: number}> = ({t,
             fontFamily: AF.mono,
             fontSize: 19,
             letterSpacing: '0.26em',
-            color: 'rgba(225,245,255,0.8)',
+            color: 'rgba(255,255,255,0.85)',
           }}
         >
           REWARDS
@@ -451,7 +451,7 @@ export const LoyaltyCard: React.FC<{t: number; t0: number; tOut: number}> = ({t,
             alignItems: 'flex-end',
           }}
         >
-          <div style={{fontFamily: AF.sans, fontWeight: 760, fontSize: 30, color: AC.white}}>
+          <div style={{fontFamily: AF.sans, fontWeight: 760, fontSize: 30, color: '#FFFFFF'}}>
             AIPOWER CLUB
           </div>
           <div style={{display: 'flex', gap: 7}}>
@@ -464,8 +464,8 @@ export const LoyaltyCard: React.FC<{t: number; t0: number; tOut: number}> = ({t,
                   borderRadius: 6,
                   background:
                     sp(frame, t0 + 0.7 + i * 0.16, {damping: 10, stiffness: 220}) > 0.5
-                      ? AC.teal
-                      : 'rgba(200,230,255,0.25)',
+                      ? '#FFFFFF'
+                      : 'rgba(255,255,255,0.32)',
                 }}
               />
             ))}
@@ -474,25 +474,25 @@ export const LoyaltyCard: React.FC<{t: number; t0: number; tOut: number}> = ({t,
       </div>
       {/* relationship chip */}
       <div
-        style={glass({
+        style={card({
           position: 'absolute',
           left: cx + 110,
           top: cy + 104,
           padding: '16px 24px',
           borderRadius: 999,
-          border: `1.5px solid ${AC.tealDim}`,
+          border: `1.5px solid ${AC.greenDim}`,
           display: 'flex',
           alignItems: 'center',
           gap: 12,
           transform: `scale(${chipK})`,
           transformOrigin: '20% 50%',
-          boxShadow: `0 0 44px rgba(47,224,194,${0.3 * chipK})`,
+          boxShadow: `0 0 36px rgba(61,181,74,${0.3 * chipK}), 0 24px 60px ${AC.shadow}`,
         })}
       >
         <svg width={22} height={22} viewBox="-11 -11 22 22">
           <path
             d="M 0 6.5 C -8 0.5, -8.6 -6.4, -3.8 -7.4 C -1 -8, 0 -5.6, 0 -4.6 C 0 -5.6, 1 -8, 3.8 -7.4 C 8.6 -6.4, 8 0.5, 0 6.5 Z"
-            fill={AC.teal}
+            fill={AC.green}
           />
         </svg>
         <span
@@ -501,7 +501,7 @@ export const LoyaltyCard: React.FC<{t: number; t0: number; tOut: number}> = ({t,
             fontWeight: 600,
             fontSize: 20,
             letterSpacing: '0.14em',
-            color: AC.white,
+            color: AC.ink,
           }}
         >
           CUSTOMER FOR LIFE

@@ -1,5 +1,5 @@
 import React from 'react';
-import {AC, AF, band, easeIn, easeOut, prog, SUBLINE} from './alib';
+import {AC, AF, band, CAPTIONS, easeIn, easeOut, prog, SUBLINE} from './alib';
 import {Mask} from '../components/primitives';
 
 export const LEFT = 132;
@@ -16,7 +16,7 @@ export const Footer: React.FC<{t: number; on: number}> = ({t, on}) => {
           fontWeight: 700,
           fontSize: 26,
           letterSpacing: '0.14em',
-          color: AC.white,
+          color: AC.ink,
           marginBottom: 14,
           transform: `translateY(${(1 - k) * 14}px)`,
         }}
@@ -28,16 +28,54 @@ export const Footer: React.FC<{t: number; on: number}> = ({t, on}) => {
           height: 2,
           marginLeft: LEFT,
           width: (1920 - LEFT * 2) * band(on, 0.15, 1),
-          background: `linear-gradient(90deg, ${AC.teal}, ${AC.blue} 55%, rgba(46,124,230,0))`,
+          background: `linear-gradient(90deg, ${AC.green}, ${AC.logoBlue} 55%, rgba(59,159,224,0))`,
         }}
       />
     </div>
   );
 };
 
+/** Vietnamese subtitle, bottom center. English on-screen copy stays untouched. */
+export const VietCaption: React.FC<{t: number}> = ({t}) => {
+  const cap = CAPTIONS.find((c) => t >= c.from - 0.35 && t <= c.to + 0.3);
+  if (!cap) return null;
+  const k = prog(t, cap.from - 0.35, cap.from, easeOut) * (1 - prog(t, cap.to, cap.to + 0.3, easeIn));
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        top: 928,
+        display: 'flex',
+        justifyContent: 'center',
+        opacity: k,
+      }}
+    >
+      <div
+        style={{
+          fontFamily: AF.sans,
+          fontWeight: 600,
+          fontSize: 29,
+          letterSpacing: '0.01em',
+          color: AC.inkSoft,
+          background: 'rgba(255,255,255,0.72)',
+          borderRadius: 999,
+          padding: '10px 30px',
+          transform: `translateY(${(1 - k) * 12}px)`,
+          maxWidth: 1560,
+          textAlign: 'center',
+        }}
+      >
+        {cap.text}
+      </div>
+    </div>
+  );
+};
+
 /**
- * The film's section layout: teal bar, teal eyebrow label,
- * two bold headline lines, optional muted subline.
+ * The film's section layout: green bar, green eyebrow label,
+ * two bold dark-blue headline lines, optional muted subline.
  */
 export const SectionBlock: React.FC<{
   t: number;
@@ -75,7 +113,7 @@ export const SectionBlock: React.FC<{
   const blockH = size * 1.14 * lines.length + 130 + (sub ? 70 : 10);
   return (
     <div style={{position: 'absolute', left: LEFT, top, width, opacity: 1 - out * out}}>
-      {/* teal bar */}
+      {/* green bar */}
       <div
         style={{
           position: 'absolute',
@@ -83,7 +121,7 @@ export const SectionBlock: React.FC<{
           top: 6,
           width: 5,
           height: blockH * barK * (1 - out),
-          background: `linear-gradient(180deg, ${AC.teal}, rgba(47,224,194,0.1))`,
+          background: `linear-gradient(180deg, ${AC.green}, rgba(61,181,74,0.12))`,
           borderRadius: 3,
         }}
       />
@@ -94,7 +132,7 @@ export const SectionBlock: React.FC<{
             fontWeight: 600,
             fontSize: 27,
             letterSpacing: '0.24em',
-            color: AC.teal,
+            color: AC.greenText,
             opacity: eb,
             transform: `translateX(${(1 - eb) * -26}px)`,
             marginBottom: 34,
@@ -109,8 +147,7 @@ export const SectionBlock: React.FC<{
             fontSize: size,
             lineHeight: 1.12,
             letterSpacing: '-0.005em',
-            color: AC.white,
-            textShadow: '0 4px 40px rgba(2,10,30,0.8)',
+            color: AC.ink,
           }}
         >
           {lines.map((line, i) => (
@@ -119,7 +156,7 @@ export const SectionBlock: React.FC<{
                 {accentWord && line.includes(accentWord) ? (
                   <>
                     {line.split(accentWord)[0]}
-                    <span style={{color: AC.teal}}>{accentWord}</span>
+                    <span style={{color: AC.blue}}>{accentWord}</span>
                     {line.split(accentWord)[1]}
                   </>
                 ) : (

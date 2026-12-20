@@ -1,5 +1,6 @@
 import React from 'react';
-import {AC, AF, AFPS, ATL, AW, band, easeIn, easeOut, lerp, prog, rand, sp, SUBLINE} from './alib';
+import {Img, staticFile} from 'remotion';
+import {AC, AF, AFPS, ATL, AW, easeIn, easeInOut, easeOut, lerp, prog, rand, sp, SUBLINE} from './alib';
 import {Mask} from '../components/primitives';
 import {SectionBlock} from './chrome';
 import {CardsFan, ChannelsArc, DataChart, LoyaltyCard} from './visuals';
@@ -81,7 +82,7 @@ export const Pillars: React.FC<{t: number}> = ({t}) => {
               width={880}
             />
             <V t={t} t0={t0 + s.visual} tOut={tOut} />
-            {/* progress ticks, bottom right */}
+            {/* progress ticks, top right */}
             <div
               style={{
                 position: 'absolute',
@@ -99,7 +100,7 @@ export const Pillars: React.FC<{t: number}> = ({t}) => {
                     width: d === i ? 34 : 10,
                     height: 5,
                     borderRadius: 3,
-                    background: d === i ? AC.teal : 'rgba(160,200,255,0.3)',
+                    background: d === i ? AC.green : 'rgba(30,78,156,0.25)',
                   }}
                 />
               ))}
@@ -122,7 +123,7 @@ export const LoopScene: React.FC<{t: number}> = ({t}) => {
   const cy = 470;
   const R = 240;
   const CIRC = 2 * Math.PI * R;
-  const sweep = prog(t, s.drawOn, s.close, easeInOutCustom);
+  const sweep = prog(t, s.drawOn, s.close, easeInOut);
   const out = prog(t, s.exit, s.exitEnd, easeIn);
   const closed = t >= s.close;
   const flash = closed ? Math.max(0, 1 - (t - s.close) / 0.5) : 0;
@@ -134,12 +135,12 @@ export const LoopScene: React.FC<{t: number}> = ({t}) => {
       <svg width="100%" height="100%" style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
         <defs>
           <linearGradient id="loopGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor={AC.blue} />
-            <stop offset="100%" stopColor={AC.teal} />
+            <stop offset="0%" stopColor={AC.logoBlue} />
+            <stop offset="100%" stopColor={AC.green} />
           </linearGradient>
         </defs>
         {/* faint full ring */}
-        <circle cx={cx} cy={cy} r={R} fill="none" stroke="rgba(120,170,255,0.14)" strokeWidth={3} />
+        <circle cx={cx} cy={cy} r={R} fill="none" stroke="rgba(30,78,156,0.14)" strokeWidth={3} />
         {/* drawn ring */}
         <g transform={`rotate(${-90 + spin} ${cx} ${cy})`}>
           <circle
@@ -148,10 +149,10 @@ export const LoopScene: React.FC<{t: number}> = ({t}) => {
             r={R}
             fill="none"
             stroke="url(#loopGrad)"
-            strokeWidth={7}
+            strokeWidth={8}
             strokeLinecap="round"
             strokeDasharray={`${Math.max(0.001, sweep) * CIRC} ${CIRC}`}
-            style={{filter: `drop-shadow(0 0 ${12 + flash * 26}px rgba(47,224,194,0.8))`}}
+            style={{filter: `drop-shadow(0 0 ${8 + flash * 20}px rgba(61,181,74,0.6))`}}
           />
         </g>
         {/* comet head */}
@@ -160,8 +161,8 @@ export const LoopScene: React.FC<{t: number}> = ({t}) => {
             cx={cx + R * Math.cos((-90 + sweep * 360) * (Math.PI / 180))}
             cy={cy + R * Math.sin((-90 + sweep * 360) * (Math.PI / 180))}
             r={11}
-            fill={AC.teal}
-            style={{filter: 'drop-shadow(0 0 18px rgba(47,224,194,1))'}}
+            fill={AC.green}
+            style={{filter: 'drop-shadow(0 0 14px rgba(61,181,74,0.9))'}}
           />
         ) : null}
         {/* shockwave on close */}
@@ -171,9 +172,9 @@ export const LoopScene: React.FC<{t: number}> = ({t}) => {
             cy={cy}
             r={R + shock * 240}
             fill="none"
-            stroke={AC.teal}
+            stroke={AC.green}
             strokeWidth={2.5 * (1 - shock)}
-            opacity={0.7 * (1 - shock)}
+            opacity={0.6 * (1 - shock)}
           />
         ) : null}
         {/* nodes */}
@@ -184,8 +185,8 @@ export const LoopScene: React.FC<{t: number}> = ({t}) => {
           const k = sp(frame, s.nodes[i], {damping: 10, stiffness: 210});
           return (
             <g key={i}>
-              <circle cx={x} cy={y} r={17 * k} fill={AC.bg0} stroke={AC.teal} strokeWidth={3.5 * k} />
-              <circle cx={x} cy={y} r={6 * k} fill={AC.teal} />
+              <circle cx={x} cy={y} r={17 * k} fill="#FFFFFF" stroke={AC.green} strokeWidth={3.5 * k} />
+              <circle cx={x} cy={y} r={6 * k} fill={AC.green} />
             </g>
           );
         })}
@@ -210,10 +211,9 @@ export const LoopScene: React.FC<{t: number}> = ({t}) => {
               fontWeight: 600,
               fontSize: 27,
               letterSpacing: '0.22em',
-              color: AC.white,
+              color: AC.ink,
               opacity: k,
               transform: `translateY(${(1 - k) * 16}px)`,
-              textShadow: '0 2px 24px rgba(2,10,30,0.9)',
             }}
           >
             {label}
@@ -237,7 +237,7 @@ export const LoopScene: React.FC<{t: number}> = ({t}) => {
             fontFamily: AF.mono,
             fontSize: 22,
             letterSpacing: '0.3em',
-            color: AC.teal,
+            color: AC.greenText,
             marginBottom: 18,
           }}
         >
@@ -249,8 +249,8 @@ export const LoopScene: React.FC<{t: number}> = ({t}) => {
             fontWeight: 830,
             fontSize: 64,
             letterSpacing: '0.01em',
-            color: AC.white,
-            textShadow: `0 0 ${30 + flash * 50}px rgba(56,200,242,0.5)`,
+            color: AC.ink,
+            textShadow: `0 0 ${flash * 40}px rgba(61,181,74,0.5)`,
           }}
         >
           GROWTH LOOP
@@ -258,12 +258,6 @@ export const LoopScene: React.FC<{t: number}> = ({t}) => {
       </div>
     </div>
   );
-};
-
-const easeInOutCustom = (x: number) => {
-  // slow start, confident finish — the ring accelerates into the close
-  const k = Math.min(1, Math.max(0, x));
-  return k * k * (3 - 2 * k);
 };
 
 /* ---------------- s4 · promise ---------------- */
@@ -293,7 +287,7 @@ export const PromiseScene: React.FC<{t: number}> = ({t}) => {
           fontWeight: 600,
           fontSize: 25,
           letterSpacing: '0.28em',
-          color: AC.teal,
+          color: AC.greenText,
           opacity: eb,
           transform: `translateY(${(1 - eb) * 14}px)`,
           marginBottom: 42,
@@ -307,8 +301,7 @@ export const PromiseScene: React.FC<{t: number}> = ({t}) => {
           fontWeight: 840,
           fontSize: 104,
           lineHeight: 1.12,
-          color: AC.white,
-          textShadow: '0 6px 60px rgba(2,10,30,0.8)',
+          color: AC.ink,
         }}
       >
         <div>
@@ -318,7 +311,7 @@ export const PromiseScene: React.FC<{t: number}> = ({t}) => {
         </div>
         <div>
           <Mask k={prog(t, s.line2, s.line2 + 0.85, easeOut)} out={prog(t, s.exit + 0.06, s.exit + 0.46, easeIn)}>
-            TO CUSTOMER <span style={{color: AC.teal}}>GROWTH.</span>
+            TO CUSTOMER <span style={{color: AC.blue}}>GROWTH.</span>
           </Mask>
         </div>
       </div>
@@ -339,23 +332,30 @@ export const PromiseScene: React.FC<{t: number}> = ({t}) => {
   );
 };
 
-/* ---------------- s5 · end card ---------------- */
+/* ---------------- s5 · end card: the real logo, revealed like the sting ---------------- */
+const LOGO_W = 980;
+const LOGO_H = (LOGO_W * 700) / 1940;
+const LOGO_X = (1920 - LOGO_W) / 2;
+const LOGO_Y = 400 - LOGO_H / 2 + 40;
+
 export const EndCard: React.FC<{t: number}> = ({t}) => {
   const s = ATL.s5;
   if (t < s.grid - 0.2) return null;
   const frame = t * AFPS;
   const gridK = prog(t, s.grid, s.grid + 0.8, easeOut);
-  const markK = sp(frame, s.mark, {damping: 13, stiffness: 120, mass: 1});
-  const byK = prog(t, s.by, s.by + 0.6, easeOut);
+  // logo sweeps on left→right, the way the sting's light beam crosses the wordmark
+  const reveal = prog(t, s.mark, s.mark + 0.95, easeOut);
+  const settle = sp(frame, s.mark, {damping: 14, stiffness: 110, mass: 1});
   const ruleK = prog(t, s.rule, s.rule + 0.7, easeOut);
-  const breathe = 1 + 0.012 * Math.sin((t - s.mark) * 1.6);
+  const breathe = 1 + 0.008 * Math.sin((t - s.mark) * 1.6);
+  const beamX = LOGO_X + reveal * (LOGO_W + 60) - 30;
   return (
     <div style={{position: 'absolute', inset: 0, opacity: gridK}}>
       {/* fine grid like the logo-reveal asset */}
       <svg width="100%" height="100%" style={{position: 'absolute', inset: 0}}>
         <defs>
           <pattern id="endgrid" width="72" height="72" patternUnits="userSpaceOnUse">
-            <path d="M 72 0 L 0 0 0 72" fill="none" stroke="rgba(100,150,230,0.1)" strokeWidth="1" />
+            <path d="M 72 0 L 0 0 0 72" fill="none" stroke="rgba(59,159,224,0.12)" strokeWidth="1" />
           </pattern>
           <radialGradient id="endfade" cx="50%" cy="46%" r="62%">
             <stop offset="0%" stopColor="#fff" stopOpacity="1" />
@@ -366,66 +366,72 @@ export const EndCard: React.FC<{t: number}> = ({t}) => {
           </mask>
         </defs>
         <rect width="100%" height="100%" fill="url(#endgrid)" mask="url(#endmask)" />
-        {/* particles */}
-        {Array.from({length: 26}).map((_, i) => {
-          const px = 300 + rand(i * 3 + 1) * 1320;
-          const py = 220 + rand(i * 3 + 2) * 640 - ((t - s.grid) * (6 + rand(i) * 14)) % 90;
+        {/* particle dust converging on the logo, then drifting (the sting's assembly) */}
+        {Array.from({length: 34}).map((_, i) => {
+          const sx = 240 + rand(i * 3 + 1) * 1440;
+          const sy = 140 + rand(i * 3 + 2) * 760;
+          const gather = prog(t, s.grid, s.mark + 0.5, easeInOut);
+          const tx = 960 + (rand(i * 7 + 3) - 0.5) * LOGO_W * 0.9;
+          const ty = 400 + (rand(i * 11 + 5) - 0.5) * 180;
+          const px = lerp(sx, tx, gather);
+          const py = lerp(sy, ty, gather) - ((t - s.grid) * (4 + rand(i) * 10)) % 60;
           const tw = 0.3 + 0.7 * Math.abs(Math.sin(t * (1 + rand(i * 7)) * 2 + i));
+          const arrive = prog(t, s.mark + 0.2, s.mark + 0.9, easeInOut);
           return (
             <circle
               key={i}
               cx={px}
               cy={py}
-              r={1.1 + rand(i * 5) * 2.2}
-              fill={i % 3 === 0 ? AC.teal : '#9CCDF5'}
-              opacity={0.5 * tw * gridK}
+              r={1.4 + rand(i * 5) * 2.4}
+              fill={i % 3 === 0 ? AC.green : AC.logoBlue}
+              opacity={0.55 * tw * gridK * (1 - arrive * 0.8)}
             />
           );
         })}
       </svg>
+      {/* the logo itself, exactly as supplied */}
       <div
         style={{
           position: 'absolute',
-          inset: 0,
+          left: LOGO_X,
+          top: LOGO_Y,
+          width: LOGO_W,
+          height: LOGO_H,
+          transform: `scale(${lerp(0.94, 1, settle) * breathe})`,
+          opacity: settle,
+          clipPath: `inset(-10% ${(1 - reveal) * 100}% -10% -2%)`,
+          filter: 'drop-shadow(0 18px 44px rgba(28,80,160,0.18))',
+        }}
+      >
+        <Img src={staticFile('aipower-logo-alpha.png')} style={{width: '100%', height: '100%'}} />
+      </div>
+      {/* light beam riding the reveal edge */}
+      {reveal > 0.02 && reveal < 0.99 ? (
+        <div
+          style={{
+            position: 'absolute',
+            left: beamX - 36,
+            top: LOGO_Y - 60,
+            width: 72,
+            height: LOGO_H + 120,
+            background:
+              'linear-gradient(90deg, rgba(59,159,224,0) 0%, rgba(59,159,224,0.4) 45%, rgba(61,181,74,0.35) 55%, rgba(61,181,74,0) 100%)',
+            filter: 'blur(10px)',
+          }}
+        />
+      ) : null}
+      <div
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          top: LOGO_Y + LOGO_H + 58,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          justifyContent: 'center',
-          paddingBottom: 40,
         }}
       >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'baseline',
-            opacity: markK,
-            transform: `scale(${lerp(0.9, 1, markK) * breathe}) translateY(${(1 - markK) * 30}px)`,
-            fontSize: 150,
-            letterSpacing: '-0.01em',
-            fontFamily: AF.sans,
-          }}
-        >
-          <span style={{fontWeight: 870, color: AC.logoBlue, textShadow: '0 0 60px rgba(74,168,232,0.55)'}}>
-            AI
-          </span>
-          <span style={{fontWeight: 640, color: AC.white, textShadow: '0 0 70px rgba(220,240,255,0.5)'}}>
-            Marketing
-          </span>
-        </div>
-        <div
-          style={{
-            marginTop: 20,
-            fontFamily: AF.mono,
-            fontSize: 24,
-            letterSpacing: '0.34em',
-            color: AC.dim,
-            opacity: byK,
-            transform: `translateY(${(1 - byK) * 10}px)`,
-          }}
-        >
-          BY AIPOWER
-        </div>
-        <div style={{display: 'flex', alignItems: 'center', gap: 26, marginTop: 72}}>
+        <div style={{display: 'flex', alignItems: 'center', gap: 26}}>
           {['CREATE.', 'CONNECT.', 'GROW.'].map((w, i) => (
             <React.Fragment key={w}>
               {i > 0 ? (
@@ -434,7 +440,7 @@ export const EndCard: React.FC<{t: number}> = ({t}) => {
                     width: 7,
                     height: 7,
                     borderRadius: 4,
-                    background: AC.teal,
+                    background: AC.green,
                     opacity: prog(t, s.tag[i] - 0.1, s.tag[i] + 0.3, easeOut),
                   }}
                 />
@@ -442,10 +448,10 @@ export const EndCard: React.FC<{t: number}> = ({t}) => {
               <div
                 style={{
                   fontFamily: AF.sans,
-                  fontWeight: 740,
+                  fontWeight: 760,
                   fontSize: 40,
                   letterSpacing: '0.1em',
-                  color: i === 2 ? AC.teal : AC.white,
+                  color: i === 2 ? AC.greenText : AC.ink,
                 }}
               >
                 <Mask k={prog(t, s.tag[i], s.tag[i] + 0.7, easeOut)}>{w}</Mask>
@@ -455,10 +461,10 @@ export const EndCard: React.FC<{t: number}> = ({t}) => {
         </div>
         <div
           style={{
-            marginTop: 54,
+            marginTop: 44,
             height: 2,
             width: 560 * ruleK,
-            background: `linear-gradient(90deg, rgba(46,124,230,0), ${AC.blue} 30%, ${AC.teal} 70%, rgba(47,224,194,0))`,
+            background: `linear-gradient(90deg, rgba(59,159,224,0), ${AC.logoBlue} 30%, ${AC.green} 70%, rgba(61,181,74,0))`,
           }}
         />
       </div>

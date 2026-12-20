@@ -6,24 +6,37 @@ export const AFPS = ATL.fps;
 export const AW = 1920;
 export const AH = 1080;
 
-/** AIPower brand palette — the only hex values the ad may use. */
+/** AIPower brand palette (light theme, from the logo) — the only hex values the ad may use. */
 export const AC = {
-  bg0: '#030A18',
-  bg1: '#07142E',
-  panel: 'rgba(14,36,74,0.55)',
-  panelLine: 'rgba(120,170,255,0.22)',
-  white: '#F2F7FF',
-  dim: 'rgba(205,222,248,0.66)',
-  muted: 'rgba(160,185,225,0.42)',
-  faint: 'rgba(140,170,220,0.16)',
-  teal: '#2FE0C2',
-  tealDim: 'rgba(47,224,194,0.4)',
-  cyan: '#38C8F2',
-  blue: '#2E7CE6',
-  deep: '#0A3C8C',
-  logoBlue: '#4AA8E8',
-  ink: '#030A18',
+  bg0: '#FFFFFF',
+  bg1: '#F2F8FF',
+  panel: '#FFFFFF',
+  panelLine: '#D8E8F8',
+  ink: '#1E4E9C', // logo "Marketing" dark blue — headlines, labels
+  inkSoft: '#2A4A7A', // captions, secondary text
+  dim: 'rgba(32,64,120,0.62)',
+  muted: 'rgba(32,64,120,0.38)',
+  faint: 'rgba(32,64,120,0.12)',
+  green: '#3DB54A', // logo ring green — marks, dots, bars
+  greenText: '#2F9A3D',
+  greenDim: 'rgba(61,181,74,0.4)',
+  blue: '#2487D3', // accent words (darkened logo blue for contrast on white)
+  logoBlue: '#3B9FE0', // logo "AI" blue — graphics only
+  cardWhite: '#FFFFFF',
+  shadow: 'rgba(28,80,160,0.16)',
 };
+
+/** Vietnamese subtitles, bottom captions. English on-screen copy stays as is. */
+export const CAPTIONS: {from: number; to: number; text: string}[] = [
+  {from: 1.7, to: 4.0, text: 'Tương lai của marketing không nằm ở thêm một công cụ.'},
+  {from: 4.8, to: 7.1, text: 'Một ý tưởng. Vô vàn khả năng.'},
+  {from: 7.8, to: 10.1, text: 'Mọi kênh. Một câu chuyện kết nối.'},
+  {from: 10.8, to: 13.1, text: 'Từ dữ liệu đến quyết định.'},
+  {from: 13.8, to: 16.0, text: 'Biến sự chú ý thành mối quan hệ.'},
+  {from: 17.0, to: 21.4, text: 'Vòng lặp tăng trưởng liên tục: Sáng tạo · Phân phối · Phân tích · Tương tác · Tối ưu.'},
+  {from: 22.7, to: 25.0, text: 'Từ chiến dịch đến tăng trưởng khách hàng.'},
+  {from: 27.2, to: 29.7, text: 'Sáng tạo. Kết nối. Tăng trưởng.'},
+];
 
 export const AF = {
   sans: '"Inter Variable", Inter, system-ui, sans-serif',
