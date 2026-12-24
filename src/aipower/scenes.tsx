@@ -3,7 +3,8 @@ import {Img, staticFile} from 'remotion';
 import {AC, AF, AFPS, ATL, AW, easeIn, easeInOut, easeOut, lerp, prog, rand, sp, SUBLINE} from './alib';
 import {Mask} from '../components/primitives';
 import {SectionBlock} from './chrome';
-import {BoardTable, ChannelsArc, LoyaltyCard, StaffCard} from './visuals';
+import {IsoChannels, IsoLoyalty, IsoStaff, IsoTable} from './visuals';
+import {ellipsePath} from './iso';
 
 /* ---------------- s1 · hook ---------------- */
 export const Hook: React.FC<{t: number}> = ({t}) => {
@@ -34,25 +35,25 @@ const PILLARS = [
     eyebrow: 'YOUR AI MARKETING TEAM',
     lines: ['YOU DREAM IT.', 'AI CREATES IT.'],
     accent: 'CREATES IT.',
-    Visual: StaffCard,
+    Visual: IsoStaff,
   },
   {
     eyebrow: 'EVERY CHANNEL',
     lines: ['YOUR STORY,', 'ON EVERY SCREEN.'],
     accent: 'EVERY SCREEN.',
-    Visual: ChannelsArc,
+    Visual: IsoChannels,
   },
   {
     eyebrow: 'REVENUE, HANDLED',
     lines: ['AN AI CMO', 'AT YOUR TABLE.'],
     accent: 'YOUR TABLE.',
-    Visual: BoardTable,
+    Visual: IsoTable,
   },
   {
     eyebrow: 'CUSTOMERS FOR LIFE',
     lines: ['TURN CUSTOMERS', 'INTO FAMILY.'],
     accent: 'FAMILY.',
-    Visual: LoyaltyCard,
+    Visual: IsoLoyalty,
   },
 ];
 
@@ -121,9 +122,9 @@ export const LoopScene: React.FC<{t: number}> = ({t}) => {
   if (t < s.drawOn - 0.3 || t > s.exitEnd + 0.3) return null;
   const frame = t * AFPS;
   const cx = AW / 2;
-  const cy = 470;
-  const R = 240;
-  const CIRC = 2 * Math.PI * R;
+  const cy = 505;
+  const RX = 330;
+  const RY = 175;
   const sweep = prog(t, s.drawOn, s.close, easeInOut);
   const out = prog(t, s.exit, s.exitEnd, easeIn);
   const closed = t >= s.close;
@@ -140,27 +141,24 @@ export const LoopScene: React.FC<{t: number}> = ({t}) => {
             <stop offset="100%" stopColor={AC.green} />
           </linearGradient>
         </defs>
+        {/* floor shadow */}
+        <ellipse cx={cx} cy={cy + 16} rx={RX + 50} ry={RY + 28} fill="rgba(36,135,211,0.05)" />
         {/* faint full ring */}
-        <circle cx={cx} cy={cy} r={R} fill="none" stroke="rgba(30,78,156,0.14)" strokeWidth={3} />
-        {/* drawn ring */}
-        <g transform={`rotate(${-90 + spin} ${cx} ${cy})`}>
-          <circle
-            cx={cx}
-            cy={cy}
-            r={R}
-            fill="none"
-            stroke="url(#loopGrad)"
-            strokeWidth={8}
-            strokeLinecap="round"
-            strokeDasharray={`${Math.max(0.001, sweep) * CIRC} ${CIRC}`}
-            style={{filter: `drop-shadow(0 0 ${8 + flash * 20}px rgba(61,181,74,0.6))`}}
-          />
-        </g>
+        <ellipse cx={cx} cy={cy} rx={RX} ry={RY} fill="none" stroke="rgba(30,78,156,0.14)" strokeWidth={3} />
+        {/* drawn ring, an ellipse lying on the world floor */}
+        <path
+          d={ellipsePath(cx, cy, RX, RY, -90 + spin, -90 + spin + Math.max(0.004, sweep) * 360, 96)}
+          fill="none"
+          stroke="url(#loopGrad)"
+          strokeWidth={9}
+          strokeLinecap="round"
+          style={{filter: `drop-shadow(0 0 ${8 + flash * 20}px rgba(61,181,74,0.6))`}}
+        />
         {/* comet head */}
         {sweep > 0.01 && sweep < 1 ? (
           <circle
-            cx={cx + R * Math.cos((-90 + sweep * 360) * (Math.PI / 180))}
-            cy={cy + R * Math.sin((-90 + sweep * 360) * (Math.PI / 180))}
+            cx={cx + RX * Math.cos((-90 + sweep * 360) * (Math.PI / 180))}
+            cy={cy + RY * Math.sin((-90 + sweep * 360) * (Math.PI / 180))}
             r={11}
             fill={AC.green}
             style={{filter: 'drop-shadow(0 0 14px rgba(61,181,74,0.9))'}}
@@ -168,10 +166,11 @@ export const LoopScene: React.FC<{t: number}> = ({t}) => {
         ) : null}
         {/* shockwave on close */}
         {closed && shock < 1 ? (
-          <circle
+          <ellipse
             cx={cx}
             cy={cy}
-            r={R + shock * 240}
+            rx={RX + shock * 240}
+            ry={RY + shock * 130}
             fill="none"
             stroke={AC.green}
             strokeWidth={2.5 * (1 - shock)}
@@ -181,8 +180,8 @@ export const LoopScene: React.FC<{t: number}> = ({t}) => {
         {/* nodes */}
         {STEPS.map((_, i) => {
           const ang = (-90 + i * STEP_ANG + spin) * (Math.PI / 180);
-          const x = cx + R * Math.cos(ang);
-          const y = cy + R * Math.sin(ang);
+          const x = cx + RX * Math.cos(ang);
+          const y = cy + RY * Math.sin(ang);
           const k = sp(frame, s.nodes[i], {damping: 10, stiffness: 210});
           return (
             <g key={i}>
@@ -195,9 +194,8 @@ export const LoopScene: React.FC<{t: number}> = ({t}) => {
       {/* labels (do not spin — readability) */}
       {STEPS.map((label, i) => {
         const ang = (-90 + i * STEP_ANG) * (Math.PI / 180);
-        const lr = R + 96;
-        const x = cx + lr * Math.cos(ang);
-        const y = cy + lr * Math.sin(ang);
+        const x = cx + (RX + 92) * Math.cos(ang);
+        const y = cy + (RY + 56) * Math.sin(ang);
         const k = sp(frame, s.nodes[i] + 0.05, {damping: 13, stiffness: 170});
         return (
           <div

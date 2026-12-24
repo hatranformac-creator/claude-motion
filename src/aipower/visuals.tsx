@@ -754,3 +754,415 @@ export const BoardTable: React.FC<{t: number; t0: number; tOut: number}> = ({t, 
     </Frame>
   );
 };
+
+/* ================= isometric world versions ================= */
+
+import {BOX_BLUE, BOX_DEEP, BOX_GREEN, BOX_WHITE, IsoBox, IsoCyl, ellipsePath, isoPt} from './iso';
+
+const Pill: React.FC<{x: number; y: number; k: number; children: React.ReactNode; color?: string}> = ({
+  x,
+  y,
+  k,
+  children,
+  color,
+}) => (
+  <div
+    style={{
+      position: 'absolute',
+      left: x - 180,
+      top: y,
+      width: 360,
+      textAlign: 'center',
+      opacity: k,
+      transform: `translateY(${(1 - k) * 12}px)`,
+    }}
+  >
+    <span
+      style={{
+        display: 'inline-block',
+        padding: '9px 18px',
+        borderRadius: 999,
+        background: '#FFFFFF',
+        border: `1px solid ${AC.panelLine}`,
+        boxShadow: `0 12px 30px ${AC.shadow}`,
+        fontFamily: AF.mono,
+        fontSize: 16,
+        letterSpacing: '0.14em',
+        color: color || AC.greenText,
+        whiteSpace: 'nowrap',
+      }}
+    >
+      {children}
+    </span>
+  </div>
+);
+
+/* ---------- iso 1 · AI staff platform: the work ticks itself done ---------- */
+export const IsoStaff: React.FC<{t: number; t0: number; tOut: number}> = ({t, t0, tOut}) => {
+  const frame = t * AFPS;
+  const ox = 365;
+  const oy = 368;
+  const pIn = sp(frame, t0 + 0.05, {damping: 15, stiffness: 130});
+  return (
+    <Frame t={t} t0={t0} tOut={tOut}>
+      <svg width={730} height={600} style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
+        <g transform={`translate(${ox} ${oy + (1 - pIn) * 40})`} opacity={pIn}>
+          <ellipse cx={0} cy={26} rx={330} ry={160} fill="rgba(36,135,211,0.06)" />
+          <IsoBox x={-175} y={-175} w={350} d={350} h={26} c={BOX_BLUE} />
+          {/* the AI worker block, back corner */}
+          <IsoBox x={-10} y={-158} w={84} d={84} h={66} c={BOX_DEEP} z={26} k={sp(frame, t0 + 0.3, {damping: 12, stiffness: 160})} />
+          {/* three posts pop up along the front row */}
+          {[0, 1, 2].map((i) => {
+            const wx = -140 + i * 96;
+            const wy = 128 - i * 96;
+            const k = sp(frame, t0 + 0.5 + i * 0.3, {damping: 12, stiffness: 170});
+            return <IsoBox key={i} x={wx - 55} y={wy - 42} w={110} d={84} h={16} c={BOX_WHITE} z={26} k={k} />;
+          })}
+        </g>
+      </svg>
+      {/* AI badge on the worker block */}
+      {(() => {
+        const k = sp(frame, t0 + 0.42, {damping: 12, stiffness: 160});
+        const p = isoPt(32, -116, 118);
+        return (
+          <div
+            style={{
+              position: 'absolute',
+              left: ox + p.x - 40,
+              top: oy + p.y - 16,
+              width: 80,
+              textAlign: 'center',
+              fontFamily: AF.sans,
+              fontWeight: 830,
+              fontSize: 26,
+              color: '#FFFFFF',
+              opacity: k,
+              textShadow: '0 2px 10px rgba(30,78,156,0.35)',
+            }}
+          >
+            AI
+          </div>
+        );
+      })()}
+      {/* green checks float above each finished post */}
+      {[0, 1, 2].map((i) => {
+        const wx = -140 + i * 96;
+        const wy = 128 - i * 96;
+        const p = isoPt(wx, wy, 86);
+        const tick = prog(t, t0 + 0.68 + i * 0.3, t0 + 0.98 + i * 0.3, easeOut);
+        return (
+          <svg
+            key={i}
+            width={44}
+            height={44}
+            viewBox="0 0 44 44"
+            style={{
+              position: 'absolute',
+              left: ox + p.x - 22,
+              top: oy + p.y - 22 - tick * 8,
+              opacity: tick,
+            }}
+          >
+            <circle cx={22} cy={22} r={19} fill={AC.green} style={{filter: 'drop-shadow(0 8px 18px rgba(61,181,74,0.45))'}} />
+            <path
+              d="M13 22.5 L19 28.5 L31 15.5"
+              fill="none"
+              stroke="#FFFFFF"
+              strokeWidth={4}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeDasharray={27}
+              strokeDashoffset={27 * (1 - tick)}
+            />
+          </svg>
+        );
+      })}
+      <Pill x={365} y={56} k={sp(frame, t0 + 0.35, {damping: 13, stiffness: 150})} color={AC.inkSoft}>
+        5 POSTS DRAFTED TODAY
+      </Pill>
+    </Frame>
+  );
+};
+
+/* ---------- iso 2 · channel plaza: one hub, six screens on the floor ---------- */
+export const IsoChannels: React.FC<{t: number; t0: number; tOut: number}> = ({t, t0, tOut}) => {
+  const frame = t * AFPS;
+  const ox = 365;
+  const oy = 352;
+  const pIn = sp(frame, t0 + 0.05, {damping: 15, stiffness: 130});
+  const nodes = [0, 1, 2, 3, 4, 5].map((i) => {
+    const a = (i * 60 + 15) * (Math.PI / 180);
+    return {wx: 172 * Math.cos(a), wy: 172 * Math.sin(a), i};
+  });
+  // paint far-to-near so nearer blocks overlap correctly
+  const sorted = [...nodes].sort((m, n) => m.wx + m.wy - (n.wx + n.wy));
+  return (
+    <Frame t={t} t0={t0} tOut={tOut}>
+      <svg width={730} height={600} style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
+        <g transform={`translate(${ox} ${oy + (1 - pIn) * 40})`} opacity={pIn}>
+          <ellipse cx={0} cy={18} rx={340} ry={168} fill="rgba(36,135,211,0.06)" />
+          <IsoCyl x={0} y={0} r={225} h={18} c={BOX_BLUE} />
+          {/* floor routes from hub to every screen */}
+          {nodes.map(({wx, wy, i}) => {
+            const a = isoPt(wx * 0.3, wy * 0.3, 19);
+            const b = isoPt(wx * 0.82, wy * 0.82, 19);
+            const draw = prog(t, t0 + 0.5 + i * 0.09, t0 + 0.95 + i * 0.09, easeOut);
+            return (
+              <path
+                key={i}
+                d={`M ${a.x} ${a.y} L ${b.x} ${b.y}`}
+                pathLength={100}
+                fill="none"
+                stroke="rgba(36,135,211,0.45)"
+                strokeWidth={3}
+                strokeLinecap="round"
+                strokeDasharray={`${draw * 100} 100`}
+              />
+            );
+          })}
+          {/* pulses riding the routes */}
+          {nodes.map(({wx, wy, i}) => {
+            const done = t > t0 + 1.1 + i * 0.09;
+            if (!done) return null;
+            const frac = ((t - t0) * 0.55 + i * 0.17) % 1;
+            const p = isoPt(wx * (0.3 + 0.52 * frac), wy * (0.3 + 0.52 * frac), 19);
+            return (
+              <circle key={i} cx={p.x} cy={p.y} r={5} fill={AC.green} style={{filter: 'drop-shadow(0 0 8px rgba(61,181,74,0.8))'}} />
+            );
+          })}
+          {/* screens, far ones first */}
+          {sorted.map(({wx, wy, i}) => {
+            const k = sp(frame, t0 + 0.55 + i * 0.12, {damping: 11, stiffness: 180});
+            return (
+              <IsoBox
+                key={i}
+                x={wx - 30}
+                y={wy - 30}
+                w={60}
+                d={60}
+                h={38}
+                c={i % 2 ? BOX_GREEN : BOX_DEEP}
+                z={18}
+                k={k}
+              />
+            );
+          })}
+          {/* the hub */}
+          <IsoBox x={-46} y={-46} w={92} d={92} h={60} c={BOX_WHITE} z={18} k={sp(frame, t0 + 0.28, {damping: 12, stiffness: 160})} />
+        </g>
+      </svg>
+      {(() => {
+        const k = sp(frame, t0 + 0.4, {damping: 12, stiffness: 160});
+        const p = isoPt(0, 0, 78);
+        return (
+          <div
+            style={{
+              position: 'absolute',
+              left: ox + p.x - 14,
+              top: oy + p.y - 14,
+              width: 28,
+              height: 28,
+              borderRadius: '50%',
+              background: `radial-gradient(circle at 35% 35%, ${AC.logoBlue}, ${AC.green})`,
+              boxShadow: '0 0 18px rgba(61,181,74,0.55)',
+              opacity: k,
+              transform: `scale(${k})`,
+            }}
+          />
+        );
+      })()}
+      <Pill x={365} y={56} k={sp(frame, t0 + 0.8, {damping: 13, stiffness: 150})} color={AC.inkSoft}>
+        ONE STORY · SIX SCREENS
+      </Pill>
+    </Frame>
+  );
+};
+
+/* ---------- iso 3 · the round table: an AI CMO takes a seat ---------- */
+export const IsoTable: React.FC<{t: number; t0: number; tOut: number}> = ({t, t0, tOut}) => {
+  const frame = t * AFPS;
+  const ox = 365;
+  const oy = 358;
+  const pIn = sp(frame, t0 + 0.05, {damping: 15, stiffness: 130});
+  const topC = isoPt(0, 0, 54); // tabletop centre
+  const RXa = 285;
+  const RYa = 160;
+  const arc = prog(t, t0 + 0.55, t0 + 1.55, easeInOut);
+  const endDeg = -90 + arc * 150;
+  const endX = ox + RXa * Math.cos((endDeg * Math.PI) / 180);
+  const endY = oy + topC.y + RYa * Math.sin((endDeg * Math.PI) / 180);
+  const badgeK = sp(frame, t0 + 1.55, {damping: 11, stiffness: 190});
+  const labelK = sp(frame, t0 + 1.8, {damping: 13, stiffness: 160});
+  const chairs = [
+    {wx: 0, wy: -225},
+    {wx: 225, wy: 0},
+    {wx: 0, wy: 225},
+    {wx: -225, wy: 0},
+  ];
+  return (
+    <Frame t={t} t0={t0} tOut={tOut}>
+      <svg width={730} height={600} style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
+        <g transform={`translate(${ox} ${oy + (1 - pIn) * 40})`} opacity={pIn}>
+          <ellipse cx={0} cy={20} rx={345} ry={172} fill="rgba(36,135,211,0.06)" />
+          <IsoCyl x={0} y={0} r={252} h={16} c={BOX_BLUE} />
+          {/* far chairs behind the table */}
+          {chairs.slice(0, 2).map(({wx, wy}, i) => (
+            <IsoBox key={i} x={wx - 36} y={wy - 36} w={72} d={72} h={30} c={BOX_WHITE} z={16} k={sp(frame, t0 + 0.3 + i * 0.12, {damping: 12, stiffness: 170})} />
+          ))}
+          <IsoCyl x={0} y={0} z={16} r={140} h={38} c={BOX_WHITE} k={sp(frame, t0 + 0.2, {damping: 13, stiffness: 150})} />
+          {/* near chairs in front */}
+          {chairs.slice(2).map(({wx, wy}, i) => (
+            <IsoBox key={i} x={wx - 36} y={wy - 36} w={72} d={72} h={30} c={BOX_WHITE} z={16} k={sp(frame, t0 + 0.54 + i * 0.12, {damping: 12, stiffness: 170})} />
+          ))}
+        </g>
+        {/* the CMO arc rides around the table */}
+        <g transform={`translate(0 0)`}>
+          <path
+            d={ellipsePath(ox, oy + topC.y, RXa, RYa, -90, Math.max(-89.6, endDeg))}
+            fill="none"
+            stroke={AC.green}
+            strokeWidth={6}
+            strokeLinecap="round"
+            opacity={arc > 0.01 ? 1 : 0}
+            style={{filter: 'drop-shadow(0 0 10px rgba(61,181,74,0.5))'}}
+          />
+          {arc > 0.02 && arc < 1 ? (
+            <circle cx={endX} cy={endY} r={8} fill={AC.green} style={{filter: 'drop-shadow(0 0 10px rgba(61,181,74,0.9))'}} />
+          ) : null}
+          <g transform={`translate(${endX} ${endY}) scale(${badgeK})`} opacity={badgeK}>
+            <circle r={32} fill={AC.green} style={{filter: 'drop-shadow(0 10px 24px rgba(61,181,74,0.45))'}} />
+            <path d="M-13 7 L-5 -1 L2 5 L13 -8" fill="none" stroke="#FFFFFF" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M6 -8 L13 -8 L13 -1" fill="none" stroke="#FFFFFF" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        </g>
+      </svg>
+      {/* tabletop label */}
+      <div
+        style={{
+          position: 'absolute',
+          left: ox - 110,
+          top: oy + topC.y - 30,
+          width: 220,
+          textAlign: 'center',
+          opacity: pIn,
+          fontFamily: AF.sans,
+          fontWeight: 830,
+          fontSize: 23,
+          lineHeight: 1.25,
+          color: AC.ink,
+        }}
+      >
+        YOUR
+        <br />
+        BUSINESS
+      </div>
+      <div
+        style={{
+          position: 'absolute',
+          left: endX - 110,
+          top: endY + 44,
+          width: 220,
+          textAlign: 'center',
+          opacity: labelK,
+          transform: `translateY(${(1 - labelK) * 12}px)`,
+        }}
+      >
+        <span
+          style={{
+            display: 'inline-block',
+            padding: '9px 18px',
+            borderRadius: 999,
+            background: '#FFFFFF',
+            border: `1px solid ${AC.panelLine}`,
+            boxShadow: `0 12px 30px ${AC.shadow}`,
+            fontFamily: AF.mono,
+            fontSize: 16,
+            letterSpacing: '0.14em',
+            color: AC.greenText,
+          }}
+        >
+          AI CMO · REVENUE
+        </span>
+      </div>
+    </Frame>
+  );
+};
+
+/* ---------- iso 4 · loyalty card on its pedestal, hearts rising ---------- */
+export const IsoLoyalty: React.FC<{t: number; t0: number; tOut: number}> = ({t, t0, tOut}) => {
+  const frame = t * AFPS;
+  const ox = 365;
+  const oy = 362;
+  const pIn = sp(frame, t0 + 0.05, {damping: 15, stiffness: 130});
+  const cardK = sp(frame, t0 + 0.35, {damping: 12, stiffness: 150});
+  const chipK = sp(frame, t0 + 1.45, {damping: 11, stiffness: 180});
+  const cardTop = isoPt(0, 0, 66);
+  return (
+    <Frame t={t} t0={t0} tOut={tOut}>
+      <svg width={730} height={600} style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
+        <defs>
+          <linearGradient id="cardTopIso" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#1E4E9C" />
+            <stop offset="55%" stopColor="#2487D3" />
+            <stop offset="100%" stopColor="#2EA44D" />
+          </linearGradient>
+        </defs>
+        <g transform={`translate(${ox} ${oy + (1 - pIn) * 40})`} opacity={pIn}>
+          <ellipse cx={0} cy={24} rx={330} ry={160} fill="rgba(36,135,211,0.06)" />
+          <IsoBox x={-170} y={-170} w={340} d={340} h={24} c={BOX_BLUE} />
+          <IsoBox x={-120} y={-120} w={240} d={240} h={18} c={BOX_WHITE} z={24} k={sp(frame, t0 + 0.2, {damping: 13, stiffness: 150})} />
+          {/* the membership card */}
+          <IsoBox x={-108} y={-72} w={216} d={144} h={14} c={['url(#cardTopIso)', '#1C4488', '#163A75']} z={42} k={cardK} />
+          {/* four progress dots on the card */}
+          {[0, 1, 2, 3].map((i) => {
+            const p = isoPt(-58 + i * 44, 34, 58);
+            const k = prog(t, t0 + 0.9 + i * 0.16, t0 + 1.15 + i * 0.16, easeOut);
+            return <circle key={i} cx={p.x} cy={p.y} r={6 * k} fill="#FFFFFF" opacity={0.5 + 0.5 * k} />;
+          })}
+        </g>
+        {/* hearts rise from the card */}
+        {[0, 1, 2].map((i) => {
+          const born = t0 + 0.7 + i * 0.42;
+          const life = prog(t, born, born + 1.5);
+          if (life <= 0 || life >= 1) return null;
+          const p = isoPt(-40 + i * 46, -20 - i * 24, 70);
+          return (
+            <g
+              key={i}
+              transform={`translate(${ox + p.x + Math.sin((t + i) * 2.2) * 7} ${oy + p.y - life * 92}) scale(${1.6 + i * 0.2})`}
+              opacity={life < 0.18 ? life / 0.18 : 1 - prog(t, born + 0.9, born + 1.5)}
+            >
+              <path
+                d="M 0 4 C -5 -3, -12 2, 0 12 C 12 2, 5 -3, 0 4"
+                fill={i === 1 ? AC.logoBlue : AC.green}
+                style={{filter: 'drop-shadow(0 4px 10px rgba(61,181,74,0.35))'}}
+              />
+            </g>
+          );
+        })}
+      </svg>
+      {/* card label, flat on the card */}
+      <div
+        style={{
+          position: 'absolute',
+          left: ox + cardTop.x - 110,
+          top: oy + cardTop.y - 14,
+          width: 220,
+          textAlign: 'center',
+          opacity: cardK,
+          fontFamily: AF.sans,
+          fontWeight: 800,
+          fontSize: 19,
+          letterSpacing: '0.1em',
+          color: '#FFFFFF',
+          textShadow: '0 2px 8px rgba(20,50,100,0.4)',
+        }}
+      >
+        AIPOWER CLUB
+      </div>
+      <Pill x={500} y={468} k={chipK}>
+        ♥ CUSTOMER FOR LIFE
+      </Pill>
+    </Frame>
+  );
+};
