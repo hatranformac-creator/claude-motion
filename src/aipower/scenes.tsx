@@ -3,7 +3,7 @@ import {Img, staticFile} from 'remotion';
 import {AC, AF, AFPS, ATL, AW, easeIn, easeInOut, easeOut, lerp, prog, rand, sp, SUBLINE} from './alib';
 import {Mask} from '../components/primitives';
 import {SectionBlock} from './chrome';
-import {CardsFan, ChannelsArc, DataChart, LoyaltyCard} from './visuals';
+import {BoardTable, ChannelsArc, LoyaltyCard, StaffCard} from './visuals';
 
 /* ---------------- s1 · hook ---------------- */
 export const Hook: React.FC<{t: number}> = ({t}) => {
@@ -13,8 +13,8 @@ export const Hook: React.FC<{t: number}> = ({t}) => {
     <SectionBlock
       t={t}
       eyebrow="AIPOWER AI MARKETING"
-      lines={['THE FUTURE OF MARKETING', 'IS NOT ANOTHER TOOL.']}
-      accentWord="NOT ANOTHER TOOL."
+      lines={['EVERY BUSINESS HAS', 'A BIGGER DESTINATION.']}
+      accentWord="BIGGER DESTINATION."
       sub={SUBLINE}
       tEyebrow={s.eyebrow}
       tLine1={s.line1}
@@ -31,27 +31,27 @@ export const Hook: React.FC<{t: number}> = ({t}) => {
 /* ---------------- s2 · the four pillars ---------------- */
 const PILLARS = [
   {
-    eyebrow: 'CREATIVE STUDIO',
-    lines: ['ONE IDEA.', 'ENDLESS POSSIBILITIES.'],
-    accent: 'ENDLESS',
-    Visual: CardsFan,
+    eyebrow: 'YOUR AI MARKETING TEAM',
+    lines: ['YOU DREAM IT.', 'AI CREATES IT.'],
+    accent: 'CREATES IT.',
+    Visual: StaffCard,
   },
   {
-    eyebrow: 'CONTENT HUB',
-    lines: ['EVERY CHANNEL.', 'ONE CONNECTED STORY.'],
-    accent: 'ONE',
+    eyebrow: 'EVERY CHANNEL',
+    lines: ['YOUR STORY,', 'ON EVERY SCREEN.'],
+    accent: 'EVERY SCREEN.',
     Visual: ChannelsArc,
   },
   {
-    eyebrow: 'MARKETING INTELLIGENCE',
-    lines: ['FROM DATA', 'TO DECISIONS.'],
-    accent: 'DECISIONS.',
-    Visual: DataChart,
+    eyebrow: 'REVENUE, HANDLED',
+    lines: ['AN AI CMO', 'AT YOUR TABLE.'],
+    accent: 'YOUR TABLE.',
+    Visual: BoardTable,
   },
   {
-    eyebrow: 'LOYALTY & ENGAGEMENT',
-    lines: ['TURN ATTENTION', 'INTO RELATIONSHIPS.'],
-    accent: 'RELATIONSHIPS.',
+    eyebrow: 'CUSTOMERS FOR LIFE',
+    lines: ['TURN CUSTOMERS', 'INTO FAMILY.'],
+    accent: 'FAMILY.',
     Visual: LoyaltyCard,
   },
 ];
@@ -113,7 +113,8 @@ export const Pillars: React.FC<{t: number}> = ({t}) => {
 };
 
 /* ---------------- s3 · the continuous growth loop (hero) ---------------- */
-const STEPS = ['CREATE', 'DISTRIBUTE', 'ANALYZE', 'ENGAGE', 'OPTIMIZE'];
+const STEPS = ['ASSESS', 'ANALYZE', 'POSITION', 'STRATEGIZE', 'PLAN', 'EXECUTE', 'MEASURE', 'OPTIMIZE', 'SCALE'];
+const STEP_ANG = 360 / STEPS.length;
 
 export const LoopScene: React.FC<{t: number}> = ({t}) => {
   const s = ATL.s3;
@@ -179,7 +180,7 @@ export const LoopScene: React.FC<{t: number}> = ({t}) => {
         ) : null}
         {/* nodes */}
         {STEPS.map((_, i) => {
-          const ang = (-90 + i * 72 + spin) * (Math.PI / 180);
+          const ang = (-90 + i * STEP_ANG + spin) * (Math.PI / 180);
           const x = cx + R * Math.cos(ang);
           const y = cy + R * Math.sin(ang);
           const k = sp(frame, s.nodes[i], {damping: 10, stiffness: 210});
@@ -193,7 +194,7 @@ export const LoopScene: React.FC<{t: number}> = ({t}) => {
       </svg>
       {/* labels (do not spin — readability) */}
       {STEPS.map((label, i) => {
-        const ang = (-90 + i * 72) * (Math.PI / 180);
+        const ang = (-90 + i * STEP_ANG) * (Math.PI / 180);
         const lr = R + 96;
         const x = cx + lr * Math.cos(ang);
         const y = cy + lr * Math.sin(ang);
@@ -225,7 +226,7 @@ export const LoopScene: React.FC<{t: number}> = ({t}) => {
         style={{
           position: 'absolute',
           left: cx - 400,
-          top: cy - 74,
+          top: cy - 52,
           width: 800,
           textAlign: 'center',
           opacity: titleK,
@@ -235,25 +236,25 @@ export const LoopScene: React.FC<{t: number}> = ({t}) => {
         <div
           style={{
             fontFamily: AF.mono,
-            fontSize: 22,
-            letterSpacing: '0.3em',
+            fontSize: 19,
+            letterSpacing: '0.22em',
             color: AC.greenText,
-            marginBottom: 18,
+            marginBottom: 16,
           }}
         >
-          THE CONTINUOUS
+          9-STEP CMO LOOP
         </div>
         <div
           style={{
             fontFamily: AF.sans,
             fontWeight: 830,
-            fontSize: 64,
+            fontSize: 46,
             letterSpacing: '0.01em',
             color: AC.ink,
             textShadow: `0 0 ${flash * 40}px rgba(61,181,74,0.5)`,
           }}
         >
-          GROWTH LOOP
+          ALWAYS GROWING
         </div>
       </div>
     </div>
@@ -293,7 +294,7 @@ export const PromiseScene: React.FC<{t: number}> = ({t}) => {
           marginBottom: 42,
         }}
       >
-        A NEW WAY TO OPERATE MARKETING
+        FROM PROBLEM TO RESULT
       </div>
       <div
         style={{
@@ -306,12 +307,12 @@ export const PromiseScene: React.FC<{t: number}> = ({t}) => {
       >
         <div>
           <Mask k={prog(t, s.line1, s.line1 + 0.85, easeOut)} out={prog(t, s.exit, s.exit + 0.4, easeIn)}>
-            FROM CAMPAIGNS
+            WE WALK WITH YOU,
           </Mask>
         </div>
         <div>
           <Mask k={prog(t, s.line2, s.line2 + 0.85, easeOut)} out={prog(t, s.exit + 0.06, s.exit + 0.46, easeIn)}>
-            TO CUSTOMER <span style={{color: AC.blue}}>GROWTH.</span>
+            <span style={{color: AC.blue}}>EVERY STEP</span> OF THE WAY.
           </Mask>
         </div>
       </div>
@@ -467,6 +468,21 @@ export const EndCard: React.FC<{t: number}> = ({t}) => {
             background: `linear-gradient(90deg, rgba(59,159,224,0), ${AC.logoBlue} 30%, ${AC.green} 70%, rgba(61,181,74,0))`,
           }}
         />
+        {/* consumer call to action */}
+        <div
+          style={{
+            marginTop: 34,
+            fontFamily: AF.mono,
+            fontWeight: 600,
+            fontSize: 24,
+            letterSpacing: '0.3em',
+            color: AC.greenText,
+            opacity: prog(t, s.cta, s.cta + 0.6, easeOut),
+            transform: `translateY(${(1 - prog(t, s.cta, s.cta + 0.6, easeOut)) * 12}px)`,
+          }}
+        >
+          TALK TO AN EXPERT · AIPOWER.VN
+        </div>
       </div>
     </div>
   );

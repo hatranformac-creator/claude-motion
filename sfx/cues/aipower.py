@@ -18,8 +18,8 @@ D_RES = [146.83, 220.0, 293.66, 440.0, 587.33]     # D A D A D
 D_END = [146.83, 220.0, 329.63, 369.99, 587.33]    # D add9
 
 LINE_NOTES = [293.66, 329.63, 369.99, 440.0]        # D4 E4 F#4 A4 across the pillars
-NODE_NOTES = [587.33, 659.26, 739.99, 880.0, 987.77]  # D5 E5 F#5 A5 B5 around the loop
-NODE_PAN = [0.0, 0.75, 0.5, -0.5, -0.75]
+NODE_NOTES = [587.33, 659.26, 739.99, 880.0, 987.77, 1174.66, 1318.51, 1479.98, 1760.0]  # D major pentatonic climb, 9 nodes
+NODE_PAN = [0.0, 0.64, 0.98, 0.87, 0.34, -0.34, -0.87, -0.98, -0.64]  # follows the ring clockwise from the top
 
 
 def score(mix, tl):
@@ -59,12 +59,16 @@ def score(mix, tl):
         put(p + s2["line2"] + 0.45, blip(LINE_NOTES[i], dur=0.45, tau=0.12), 0.15, -0.25)
         put(p + s2["visual"] + 0.1, pop(650 + i * 140, 300 + i * 70), 0.2, 0.4)
     # pillar-specific accents, panned to the visual
-    put(s2["p1"] + 0.6, whoosh(0.5, 1400, 5200, peak=0.3, q=0.5), 0.06, 0.4)  # cards fan
+    for j in range(3):  # staff card: tasks tick themselves done
+        put(s2["p1"] + 0.75 + j * 0.3, click(1600 + j * 200), 0.12, 0.35)
+        put(s2["p1"] + 0.87 + j * 0.3, blip(587.33 + j * 73, dur=0.35, tau=0.1), 0.1, 0.4)
     for j in range(6):  # content hub chips
         put(s2["p2"] + 0.72 + j * 0.09, click(1500 + j * 160), 0.1, 0.25 + 0.08 * (j % 3))
-    for j in range(7):  # chart bars tick up
-        put(s2["p3"] + 0.6 + j * 0.09, click(1300 + j * 190), 0.08, 0.3)
-    put(s2["p3"] + 1.7, blip(880.0, dur=0.5, tau=0.14), 0.13, 0.45)  # decision point
+    for j in range(4):  # board table: chairs slide in
+        put(s2["p3"] + 0.58 + j * 0.12, click(1300 + j * 190), 0.09, 0.3)
+    for j, n in enumerate([587.33, 659.26, 739.99, 880.0]):  # the CMO arc draws its seat
+        put(s2["p3"] + 0.85 + j * 0.25, blip(n, dur=0.4, tau=0.12), 0.09, 0.35)
+    put(s2["p3"] + 1.85, pop(880, 420), 0.2, 0.45)  # the badge takes its seat
     put(s2["p4"] + 1.45, pop(980, 420), 0.2, 0.5)  # customer-for-life chip
     put(s2["exit"], whoosh(0.5, 2600, 500, peak=0.45), 0.14)
 
@@ -94,3 +98,6 @@ def score(mix, tl):
     for i, tg in enumerate(s5["tag"]):
         put(tg, blip(NODE_NOTES[i], dur=0.4, tau=0.11), 0.14, -0.3 + i * 0.3)
     put(s5["rule"], whoosh(0.5, 900, 3200, peak=0.3, q=0.5), 0.06)
+    # call to action: a small, warm lift
+    put(s5["cta"], chime([880.0, 1174.66], dur=1.6, tau=0.6), 0.1)
+    put(s5["cta"], blip(1174.66, dur=0.5, tau=0.14), 0.08, 0.1)

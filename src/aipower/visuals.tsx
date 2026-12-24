@@ -1,5 +1,5 @@
 import React from 'react';
-import {AC, AF, AFPS, band, easeIn, easeOut, lerp, prog, sp} from './alib';
+import {AC, AF, AFPS, band, easeIn, easeInOut, easeOut, lerp, prog, sp} from './alib';
 
 /** Right-hand visual area shared by the four pillar scenes. */
 const AREA = {left: 1070, top: 210, w: 730, h: 600};
@@ -505,6 +505,250 @@ export const LoyaltyCard: React.FC<{t: number; t0: number; tOut: number}> = ({t,
           }}
         >
           CUSTOMER FOR LIFE
+        </span>
+      </div>
+    </Frame>
+  );
+};
+
+/* ---------- 1b · AI STAFF CARD: the work ticks itself done ---------- */
+const TASKS = ['LAUNCH POST WRITTEN', 'CUSTOMER EMAIL SENT', 'VIDEO SCRIPT READY'];
+
+export const StaffCard: React.FC<{t: number; t0: number; tOut: number}> = ({t, t0, tOut}) => {
+  const frame = t * AFPS;
+  const pct = Math.round(prog(t, t0 + 1.5, t0 + 2.25, easeOut) * 100);
+  return (
+    <Frame t={t} t0={t0} tOut={tOut}>
+      <div style={card({position: 'absolute', left: 95, top: 100, width: 540, height: 400, padding: '34px 38px'})}>
+        {/* header */}
+        <div style={{display: 'flex', alignItems: 'center', gap: 18}}>
+          <div
+            style={{
+              width: 58,
+              height: 58,
+              borderRadius: 14,
+              background: `linear-gradient(135deg, ${AC.logoBlue}, ${AC.blue})`,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontFamily: AF.sans,
+              fontWeight: 830,
+              fontSize: 23,
+              color: '#FFFFFF',
+              flexShrink: 0,
+            }}
+          >
+            AI
+          </div>
+          <div>
+            <div style={{fontFamily: AF.mono, fontSize: 15, letterSpacing: '0.2em', color: AC.dim}}>
+              DIGITAL STAFF · MARKETING
+            </div>
+            <div style={{fontFamily: AF.sans, fontWeight: 800, fontSize: 27, color: AC.ink, marginTop: 6}}>
+              5 POSTS DRAFTED TODAY
+            </div>
+          </div>
+        </div>
+        {/* task rows */}
+        <div style={{marginTop: 30, display: 'flex', flexDirection: 'column', gap: 22}}>
+          {TASKS.map((task, i) => {
+            const rowK = sp(frame, t0 + 0.45 + i * 0.3, {damping: 14, stiffness: 160});
+            const tickK = prog(t, t0 + 0.62 + i * 0.3, t0 + 0.92 + i * 0.3, easeOut);
+            return (
+              <div
+                key={task}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 18,
+                  opacity: rowK,
+                  transform: `translateX(${(1 - rowK) * 28}px)`,
+                }}
+              >
+                <svg width={36} height={36} viewBox="0 0 36 36">
+                  <circle cx={18} cy={18} r={16} fill={AC.green} opacity={0.14 + 0.86 * tickK} />
+                  <circle cx={18} cy={18} r={16} fill="none" stroke={AC.green} strokeWidth={2.5} />
+                  <path
+                    d="M10.5 18.5 L15.5 23.5 L25.5 12.5"
+                    fill="none"
+                    stroke="#FFFFFF"
+                    strokeWidth={3.4}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeDasharray={22}
+                    strokeDashoffset={22 * (1 - tickK)}
+                  />
+                </svg>
+                <div style={{fontFamily: AF.mono, fontSize: 20, letterSpacing: '0.08em', color: AC.inkSoft}}>
+                  {task}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        {/* progress */}
+        <div style={{position: 'absolute', left: 38, right: 38, bottom: 34}}>
+          <div style={{display: 'flex', justifyContent: 'space-between', marginBottom: 10}}>
+            <span style={{fontFamily: AF.mono, fontSize: 15, letterSpacing: '0.18em', color: AC.dim}}>
+              TODAY&#39;S WORK
+            </span>
+            <span style={{fontFamily: AF.mono, fontSize: 15, letterSpacing: '0.1em', color: AC.greenText}}>
+              {pct}%
+            </span>
+          </div>
+          <div style={{height: 8, borderRadius: 999, background: AC.faint}}>
+            <div
+              style={{
+                height: 8,
+                borderRadius: 999,
+                width: `${pct}%`,
+                background: `linear-gradient(90deg, ${AC.logoBlue}, ${AC.green})`,
+              }}
+            />
+          </div>
+        </div>
+      </div>
+    </Frame>
+  );
+};
+
+/* ---------- 3b · BOARD TABLE: an AI CMO takes a seat at your table ---------- */
+export const BoardTable: React.FC<{t: number; t0: number; tOut: number}> = ({t, t0, tOut}) => {
+  const frame = t * AFPS;
+  const cx = 365;
+  const cy = 300;
+  const TR = 196; // table radius
+  const AR = 264; // arc radius, clear of the chairs
+  const CIRC = 2 * Math.PI * AR;
+  const SWEEP = 150 / 360; // the arc covers 150 degrees
+  const arc = prog(t, t0 + 0.55, t0 + 1.55, easeInOut);
+  const badgeK = sp(frame, t0 + 1.55, {damping: 11, stiffness: 190});
+  const labelK = sp(frame, t0 + 1.8, {damping: 13, stiffness: 160});
+  const endAng = (-90 + arc * 150) * (Math.PI / 180);
+  const endX = cx + AR * Math.cos(endAng);
+  const endY = cy + AR * Math.sin(endAng);
+  return (
+    <Frame t={t} t0={t0} tOut={tOut}>
+      {/* chairs */}
+      {[-90, 0, 90, 180].map((a, i) => {
+        const k = sp(frame, t0 + 0.28 + i * 0.12, {damping: 12, stiffness: 170});
+        const x = cx + (TR + 38) * Math.cos((a * Math.PI) / 180);
+        const y = cy + (TR + 38) * Math.sin((a * Math.PI) / 180);
+        return (
+          <div
+            key={a}
+            style={{
+              position: 'absolute',
+              left: x - 39,
+              top: y - 25,
+              width: 78,
+              height: 50,
+              borderRadius: 18,
+              background: '#D9E7F6',
+              border: `1px solid ${AC.panelLine}`,
+              transform: `rotate(${a + 90}deg) scale(${k})`,
+            }}
+          />
+        );
+      })}
+      {/* table */}
+      <div
+        style={card({
+          position: 'absolute',
+          left: cx - TR,
+          top: cy - TR,
+          width: TR * 2,
+          height: TR * 2,
+          borderRadius: '50%',
+          background: 'linear-gradient(145deg, #FFFFFF, #EFF7FE)',
+        })}
+      />
+      {/* center disc */}
+      <div
+        style={{
+          position: 'absolute',
+          left: cx - 96,
+          top: cy - 96,
+          width: 192,
+          height: 192,
+          borderRadius: '50%',
+          background: '#FFFFFF',
+          border: `1.5px solid ${AC.panelLine}`,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 4,
+        }}
+      >
+        <span style={{fontFamily: AF.sans, fontWeight: 830, fontSize: 27, color: AC.ink}}>YOUR</span>
+        <span style={{fontFamily: AF.sans, fontWeight: 830, fontSize: 27, color: AC.ink}}>BUSINESS</span>
+      </div>
+      {/* the CMO arc draws itself a seat */}
+      <svg width={730} height={600} style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
+        <defs>
+          <linearGradient id="cmoArc" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor={AC.logoBlue} />
+            <stop offset="100%" stopColor={AC.green} />
+          </linearGradient>
+        </defs>
+        <g transform={`rotate(-90 ${cx} ${cy})`}>
+          <circle
+            cx={cx}
+            cy={cy}
+            r={AR}
+            fill="none"
+            stroke="url(#cmoArc)"
+            strokeWidth={7}
+            strokeLinecap="round"
+            strokeDasharray={`${Math.max(0.001, arc) * SWEEP * CIRC} ${CIRC}`}
+            style={{filter: 'drop-shadow(0 0 10px rgba(61,181,74,0.5))'}}
+          />
+        </g>
+        {arc > 0.02 && arc < 1 ? (
+          <circle cx={endX} cy={endY} r={8} fill={AC.green} style={{filter: 'drop-shadow(0 0 10px rgba(61,181,74,0.9))'}} />
+        ) : null}
+        {/* the badge takes its seat */}
+        <g transform={`translate(${endX} ${endY}) scale(${badgeK})`} opacity={badgeK}>
+          <circle r={34} fill={AC.green} style={{filter: 'drop-shadow(0 10px 24px rgba(61,181,74,0.45))'}} />
+          <path
+            d="M-14 8 L-5 -1 L2 5 L14 -9"
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth={4}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path d="M6 -9 L14 -9 L14 -1" fill="none" stroke="#FFFFFF" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      </svg>
+      {/* badge label */}
+      <div
+        style={{
+          position: 'absolute',
+          left: endX - 110,
+          top: endY + 46,
+          width: 220,
+          textAlign: 'center',
+          opacity: labelK,
+          transform: `translateY(${(1 - labelK) * 12}px)`,
+        }}
+      >
+        <span
+          style={{
+            display: 'inline-block',
+            padding: '9px 18px',
+            borderRadius: 999,
+            background: '#FFFFFF',
+            border: `1px solid ${AC.panelLine}`,
+            boxShadow: `0 12px 30px ${AC.shadow}`,
+            fontFamily: AF.mono,
+            fontSize: 16,
+            letterSpacing: '0.14em',
+            color: AC.greenText,
+          }}
+        >
+          AI CMO · REVENUE
         </span>
       </div>
     </Frame>

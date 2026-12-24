@@ -28,14 +28,14 @@ export const AC = {
 
 /** Vietnamese subtitles, bottom captions. English on-screen copy stays as is. */
 export const CAPTIONS: {from: number; to: number; text: string}[] = [
-  {from: 1.7, to: 4.0, text: 'Tương lai của marketing không nằm ở thêm một công cụ.'},
-  {from: 4.8, to: 7.1, text: 'Một ý tưởng. Vô vàn khả năng.'},
-  {from: 7.8, to: 10.1, text: 'Mọi kênh. Một câu chuyện kết nối.'},
-  {from: 10.8, to: 13.1, text: 'Từ dữ liệu đến quyết định.'},
-  {from: 13.8, to: 16.0, text: 'Biến sự chú ý thành mối quan hệ.'},
-  {from: 17.0, to: 21.4, text: 'Vòng lặp tăng trưởng liên tục: Sáng tạo · Phân phối · Phân tích · Tương tác · Tối ưu.'},
-  {from: 22.7, to: 25.0, text: 'Từ chiến dịch đến tăng trưởng khách hàng.'},
-  {from: 27.2, to: 29.7, text: 'Sáng tạo. Kết nối. Tăng trưởng.'},
+  {from: 1.7, to: 4.0, text: 'Mỗi doanh nghiệp đều có một đích đến lớn hơn.'},
+  {from: 4.8, to: 7.1, text: 'Bạn mơ ước — đội ngũ AI sáng tạo cho bạn.'},
+  {from: 7.8, to: 10.1, text: 'Câu chuyện của bạn, trên mọi màn hình.'},
+  {from: 10.8, to: 13.1, text: 'CMO AI ngồi cùng bàn — lo doanh thu cho bạn.'},
+  {from: 13.8, to: 16.0, text: 'Biến khách hàng thành người thân.'},
+  {from: 17.0, to: 21.4, text: 'Vòng Marketing 9 bước — vòng lặp liên tục.'},
+  {from: 22.7, to: 25.0, text: 'Đồng hành cùng bạn, từ bài toán đến kết quả.'},
+  {from: 27.2, to: 29.7, text: 'Trao đổi với chuyên gia AIPOWER — aipower.vn'},
 ];
 
 export const AF = {
@@ -82,4 +82,4 @@ export const rand = (n: number) => {
   return x - Math.floor(x);
 };
 
-export const SUBLINE = 'AI-POWERED MARKETING & CUSTOMER GROWTH';
+export const SUBLINE = 'AI MARKETING · YOUR AI POWER PARTNER';
